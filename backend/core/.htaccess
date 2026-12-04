@@ -1,0 +1,2 @@
+# Folder internal: hanya untuk di-require PHP, tidak boleh diakses dari browser
+Require all denied

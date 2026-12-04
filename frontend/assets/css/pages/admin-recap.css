@@ -1,0 +1,115 @@
+/* ==========================================
+   PAGE: Booking Recap (Screen 11)
+   ========================================== */
+.card-recap-filter {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.recap-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.recap-filter-grid .label-wrapper {
+    margin-top: 0;
+}
+
+.card-recap-records {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.recap-summary-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    color: var(--color-text-dark);
+}
+
+.recap-pill-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+
+.recap-table tr[hidden] {
+    display: none;
+}
+
+.recap-banner {
+    margin-top: 20px;
+}
+
+@media (max-width: 1080px) {
+    .recap-filter-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .recap-filter-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---- Rekap dari database: pill status bisa diklik, tautan, state kosong ---- */
+a.recap-pill-item {
+    text-decoration: none;
+    color: inherit;
+    padding: 2px 6px 2px 2px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+}
+
+a.recap-pill-item:hover,
+.recap-pill-active {
+    border-color: var(--color-border, #e2e8f0);
+    background-color: var(--color-neutral-bg);
+}
+
+a.page-btn {
+    text-decoration: none;
+}
+
+.page-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.recap-code-link {
+    color: var(--color-accent);
+    text-decoration: none;
+}
+
+.recap-code-link:hover {
+    text-decoration: underline;
+}
+
+.recap-empty {
+    text-align: center;
+    padding: 32px 16px;
+}
+
+.recap-empty strong,
+.recap-empty span {
+    display: block;
+}
+
+.recap-empty span {
+    margin-top: 4px;
+    color: var(--color-text-muted);
+    font-size: 0.84rem;
+}

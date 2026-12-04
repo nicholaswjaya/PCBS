@@ -1,0 +1,201 @@
+/* ==========================================
+   PAGE: Facility Management (Screen 10)
+   ========================================== */
+.facility-admin-stats {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.card-stat-inline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px;
+}
+
+.stat-inline-num {
+    font-family: var(--font-heading);
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-text-dark);
+}
+
+.stat-inline-label {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+}
+
+.facility-mgmt-layout {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.facility-mgmt-main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.card-campus-facilities {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.mgmt-filters {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 14px;
+    align-items: end;
+}
+
+.mgmt-filters .label-wrapper {
+    margin-top: 0;
+}
+
+.mgmt-table tr[hidden] {
+    display: none;
+}
+
+.mgmt-row-selected {
+    background-color: var(--color-bg-subtle);
+}
+
+.cell-tertiary {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+    margin-top: 1px;
+}
+
+.approval-required-text {
+    color: var(--color-accent);
+    font-weight: 500;
+}
+
+.mgmt-actions-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.mgmt-inline-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.table-link-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.table-link-primary {
+    color: var(--color-accent);
+}
+
+.table-link-primary:hover {
+    color: var(--color-accent-hover);
+}
+
+.table-link-danger {
+    color: var(--color-danger);
+    font-weight: 500;
+    font-size: 0.74rem;
+}
+
+.table-link-danger:hover {
+    color: var(--color-danger-hover);
+}
+
+.table-link-muted {
+    font-size: 0.74rem;
+    color: var(--color-text-placeholder);
+}
+
+/* Right Side Edit Facility Form Card */
+.card-edit-facility {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.editor-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.editor-fields .label-wrapper {
+    margin-top: 0;
+}
+
+.approval-rule-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    background-color: var(--color-info-bg);
+    border: 1px solid var(--color-info-border);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-accent);
+}
+
+.approval-rule-box img {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.editor-actions {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+@media (max-width: 1120px) {
+    .facility-mgmt-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .facility-admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .facility-admin-stats,
+    .mgmt-filters,
+    .editor-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================
+   Tambahan back-end: form aksi per baris & mode View
+   ========================================== */
+.mgmt-row-form {
+    display: inline;
+    margin: 0;
+}
+
+.editor-actions[hidden] {
+    display: none;
+}

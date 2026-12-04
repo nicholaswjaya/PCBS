@@ -1,0 +1,31 @@
+# =============================================================================
+# PCBS — pengaturan Apache untuk deploy (XAMPP / shared hosting)
+# =============================================================================
+
+# Jangan tampilkan daftar isi folder
+Options -Indexes
+
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Folder internal tidak boleh diakses langsung dari browser.
+    # Isinya hanya di-require oleh PHP, dan sebagian berisi data sensitif:
+    #   backend/config/  : kredensial database
+    #   backend/core/    : kode inti
+    #   backend/logs/    : log error (path file, pesan SQL)
+    #   backend/storage/ : data pembatasan login
+    #   tests/   : skrip pengujian
+    #   database/: skema + data demo (berisi hash password)
+    #   docs/    : dokumentasi & referensi desain
+    RewriteRule ^(backend/(core|config|logs|storage)|database|docs|tests)(/|$) - [F,L]
+
+    # File tersembunyi (.git, .env, .gitignore, .htaccess)
+    RewriteRule (^|/)\. - [F,L]
+</IfModule>
+
+# Dump database berisi hash password; file dokumentasi/skrip tidak untuk publik
+<FilesMatch "\.(sql|md|sh|log|ini|bak)$">
+    Require all denied
+</FilesMatch>

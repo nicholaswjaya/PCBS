@@ -1,0 +1,228 @@
+/* ==========================================
+   PAGE: Auditorium Request Review (Screen 09)
+   ========================================== */
+.review-layout {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.review-main-col,
+.review-side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.card-request-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 26px;
+}
+
+.request-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.request-top-id {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.request-top-id h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+}
+
+.request-facility-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.request-facility-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background-color: var(--color-logo-bg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.request-facility-icon img {
+    width: 22px;
+    height: 22px;
+}
+
+.request-facility-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.request-facility-text h2 {
+    font-size: 1.18rem;
+    font-weight: 700;
+}
+
+.request-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+}
+
+.request-purpose-box {
+    background-color: var(--color-bg-subtle);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.request-purpose-box h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+}
+
+.request-purpose-box p {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--color-text-muted);
+}
+
+.request-requester-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.request-audit-note {
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+    padding-top: 4px;
+}
+
+/* Right Column: Decision Panel & Checklist */
+.card-decision {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.card-decision .label-wrapper {
+    margin-top: 0;
+}
+
+.decision-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.card-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.checklist-items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.checklist-items li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    color: var(--color-text-body);
+}
+
+.checklist-items li img {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* Bottom Outcome Preview Cards */
+.review-outcomes-section {
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.review-outcomes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.outcome-selected-ring {
+    box-shadow: 0 0 0 2px currentColor;
+}
+
+@media (max-width: 1080px) {
+    .review-layout,
+    .review-outcomes-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .request-meta-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================
+   Tambahan back-end: halaman daftar request (frontend/admin/requests.php)
+   ========================================== */
+.requests-list-section {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.request-flag {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.request-flag-warning {
+    color: var(--color-warning-text);
+}
+
+.request-flag-danger {
+    color: var(--color-danger);
+}
+
+.checklist-failed span {
+    color: var(--color-danger);
+}
+
+.decision-actions button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

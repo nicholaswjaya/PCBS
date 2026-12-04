@@ -1,0 +1,4 @@
+backend/logs/*
+backend/storage/*
+!backend/storage/.htaccess
+!backend/logs/.htaccess
