@@ -1,0 +1,125 @@
+.card {
+    width: 100%;
+    background-color: var(--color-bg-card);
+    padding: 22px 24px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+}
+
+.card-stats {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.card-title-small h3 {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.card-title-small .icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.card-title-large {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.card-title-large h2 {
+    color: var(--color-text-dark);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.card-recent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Dark Navy Highlight Card Modifier */
+.card-dark,
+.card-next-approved {
+    background-color: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+    color: var(--color-text-inverse);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.card-dark h2,
+.card-next-approved h2 {
+    color: var(--color-text-inverse);
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.card-dark .card-title-small h3,
+.card-next-approved .card-title-small h3 {
+    color: var(--color-text-inverse-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.card-next-visit {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Horizontal Icon + Text Feature Card Modifier */
+.card-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px 20px;
+}
+
+.card-feature-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.card-feature-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.card-feature-body h4 {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text-dark);
+}
+
+.card-feature-body p {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+}
+
+.card-footer-action {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
+}

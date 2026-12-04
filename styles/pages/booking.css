@@ -1,0 +1,612 @@
+/* ==========================================
+   PAGE: Booking Form & Result (Screens 05 & 06)
+   ========================================== */
+
+/* 3-Step Stepper Card */
+.card-stepper {
+    margin-top: 20px;
+    padding: 16px 24px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: center;
+}
+
+.step-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+
+.step-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    font-weight: 700;
+    background-color: var(--color-neutral-bg);
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+}
+
+.step-item-active {
+    color: var(--color-text-dark);
+    font-weight: 600;
+}
+
+.step-item-active .step-badge {
+    background-color: var(--color-accent);
+    color: var(--color-text-inverse);
+}
+
+/* 2-Column Booking Form + Availability Grid */
+.booking-layout {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(340px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.card-booking-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.booking-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.booking-form-fields .label-wrapper {
+    margin-top: 0;
+}
+
+.field-hint {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.textarea-wrapper {
+    align-items: flex-start;
+    padding: 12px 14px;
+}
+
+.textarea-wrapper textarea {
+    min-height: 76px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.booking-form-actions {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.booking-footnote {
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+}
+
+/* Right Side Availability Column */
+.booking-side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.card-availability {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.date-switcher {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.date-trigger-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg-subtle);
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.date-trigger-btn:hover,
+.date-trigger-btn.is-open {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent);
+}
+
+.date-trigger-btn img {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.date-nav-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg-card);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.date-nav-btn:hover {
+    background-color: var(--color-bg-subtle);
+    border-color: var(--color-border-strong);
+}
+
+.date-nav-btn img {
+    width: 15px;
+    height: 15px;
+}
+
+/* Inline Right-Side Calendar Panel */
+.availability-calendar {
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.availability-calendar[hidden],
+.availability-schedule[hidden] {
+    display: none;
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.calendar-header strong {
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+}
+
+.cal-month-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg-card);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.cal-month-btn img {
+    width: 14px;
+    height: 14px;
+}
+
+.calendar-weekdays,
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    text-align: center;
+}
+
+.calendar-weekdays span {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    padding: 4px 0;
+}
+
+.cal-day {
+    position: relative;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background-color: var(--color-bg-card);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-text-dark);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cal-day:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+.cal-day-empty {
+    height: 36px;
+}
+
+.cal-day-has-booking::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--color-accent);
+}
+
+.cal-day-selected {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-text-inverse);
+    font-weight: 700;
+}
+
+.cal-day-selected:hover {
+    color: var(--color-text-inverse);
+}
+
+.cal-day-selected.cal-day-has-booking::after {
+    background-color: var(--color-text-inverse);
+}
+
+.calendar-legend-hint {
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+/* Read-Only Booked Schedule List */
+.availability-schedule {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.schedule-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.schedule-count-pill {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background-color: var(--color-neutral-bg);
+    color: var(--color-text-body);
+}
+
+.booked-slots-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.booked-slot-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg-subtle);
+}
+
+.booked-slot-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.booked-slot-time {
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+}
+
+.booked-slot-meta {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.booked-empty-box {
+    padding: 18px 16px;
+    border-radius: 10px;
+    border: 1px dashed var(--color-border-strong);
+    background-color: var(--color-bg-subtle);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.booked-empty-box strong {
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--color-text-dark);
+}
+
+.booked-empty-box p {
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+}
+
+.slot-available-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 15px;
+    border-radius: 10px;
+    background-color: var(--color-success-bg);
+    border: 1px solid var(--color-success-border);
+}
+
+.slot-available-note img {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.slot-available-note p {
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--color-success-text);
+    font-weight: 500;
+}
+
+.rules-list {
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.rules-list li {
+    position: relative;
+    padding-left: 14px;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--color-info-text);
+}
+
+.rules-list li::before {
+    content: '\2022';
+    position: absolute;
+    left: 0;
+    color: var(--color-info-text);
+}
+
+/* ==========================================
+   Screen 06: Booking Submission Result
+   ========================================== */
+.result-single-wrap {
+    margin: 22px auto 0;
+    max-width: 760px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.card-outcome {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px;
+}
+
+.outcome-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.outcome-label {
+    font-family: var(--font-body);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.outcome-icon-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.outcome-icon-circle img {
+    width: 22px;
+    height: 22px;
+}
+
+.outcome-icon-success {
+    background-color: var(--color-success-bg);
+}
+
+.outcome-icon-warning {
+    background-color: var(--color-warning-bg);
+}
+
+.outcome-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.outcome-heading h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.outcome-summary-box {
+    background-color: var(--color-bg-subtle);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.outcome-id-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.outcome-id-label {
+    font-family: var(--font-body);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.outcome-id-value {
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+}
+
+.outcome-facility-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+}
+
+.outcome-schedule-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.outcome-schedule-row img {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.outcome-purpose-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.outcome-purpose-text {
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--color-text-dark);
+}
+
+.outcome-requester-note {
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+}
+
+.card-result-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.result-bottom-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.result-bottom-left img {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 1080px) {
+    .booking-layout,
+    .outcome-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card-stepper {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 600px) {
+    .form-row-2,
+    .booking-form-actions {
+        grid-template-columns: 1fr;
+    }
+}

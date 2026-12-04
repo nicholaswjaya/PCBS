@@ -1,0 +1,75 @@
+/* ==========================================
+   DESIGN TOKENS (:root Variables Only)
+   ========================================== */
+:root {
+    /* Typography */
+    --font-heading: 'Inter', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-main: 'Inter', sans-serif;
+
+    /* Brand & Primary Accent Colors */
+    --color-primary: #142E4C;
+    --color-primary-dark: #0F233C;
+    --color-accent: #2563EB;
+    --color-accent-hover: #1D4ED8;
+    --color-accent-soft: #EFF6FF;
+    --color-accent-border: #DBEAFE;
+    --color-brand-orange: #F16B1E;
+    --color-light-blue: #60A5FA;
+    --color-verylight-blue: #D4E5FF;
+
+    /* Header & Logo Colors */
+    --color-logo-bg: #EBF2FE;
+
+    /* Background & Surface Colors */
+    --color-bg-page: #F1F5F9;
+    --color-bg-card: #FFFFFF;
+    --color-bg-subtle: #F8FAFC;
+    --color-bg-muted: #F1F3F7;
+    --color-bg-side: #1E3A5F;
+
+    /* Text & Border Colors */
+    --color-text-dark: #0F172A;
+    --color-text-body: #334155;
+    --color-text-muted: #64748B;
+    --color-text-placeholder: #94A3B8;
+    --color-text-inverse: #FFFFFF;
+    --color-text-inverse-muted: #CBD5E1;
+    --color-border: #E2E8F0;
+    --color-border-strong: #CBD5E1;
+
+    /* Semantic Status: Approved / Active / Success */
+    --color-success-bg: #EAF7EF;
+    --color-success-border: #BBF7D0;
+    --color-success-text: #15803D;
+
+    /* Semantic Status: Pending / Maintenance / Warning */
+    --color-warning-bg: #FEF6E4;
+    --color-warning-border: #FDE68A;
+    --color-warning-text: #B45309;
+    --color-warning-bar: #E0A82E;
+
+    /* Semantic Status: Rejected / Conflict / Danger */
+    --color-danger: #B43E3E;
+    --color-danger-hover: #992F2F;
+    --color-danger-bg: #FDF0F0;
+    --color-danger-border: #FECACA;
+    --color-danger-text: #B91C1C;
+    --color-danger-bar: #C96A6A;
+
+    /* Semantic Status: Cancelled / Inactive / Neutral */
+    --color-neutral-bg: #EEF2F6;
+    --color-neutral-border: #CBD5E1;
+    --color-neutral-text: #475569;
+    --color-neutral-bar: #A3B1C2;
+
+    /* Semantic Banner: Info */
+    --color-info-bg: #EDF4FF;
+    --color-info-border: #CFE0FC;
+    --color-info-text: #1D4ED8;
+
+    /* Elevation & Overlays */
+    --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04);
+    --shadow-modal: 0 20px 40px rgba(15, 23, 42, 0.16);
+    --color-overlay-backdrop: rgba(15, 23, 42, 0.45);
+}

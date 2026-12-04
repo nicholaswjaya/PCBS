@@ -1,0 +1,76 @@
+/* Contextual Alert & Callout Banners */
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-family: var(--font-body);
+}
+
+.alert-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.alert-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.alert-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.alert-text {
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+/* Alert Modifiers */
+.alert-info {
+    background-color: var(--color-info-bg);
+    border-color: var(--color-info-border);
+}
+
+.alert-info .alert-title,
+.alert-info .alert-text {
+    color: var(--color-info-text);
+}
+
+.alert-success {
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success-border);
+}
+
+.alert-success .alert-title,
+.alert-success .alert-text {
+    color: var(--color-success-text);
+}
+
+.alert-warning {
+    background-color: var(--color-warning-bg);
+    border-color: var(--color-warning-border);
+}
+
+.alert-warning .alert-title,
+.alert-warning .alert-text {
+    color: var(--color-warning-text);
+}
+
+.alert-danger {
+    background-color: var(--color-danger-bg);
+    border-color: var(--color-danger-border);
+}
+
+.alert-danger .alert-title,
+.alert-danger .alert-text {
+    color: var(--color-danger-text);
+}

@@ -1,0 +1,44 @@
+/* Status & Category Pill Badges */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.badge::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.badge-approved,
+.badge-active {
+    background-color: var(--color-success-bg);
+    color: var(--color-success-text);
+}
+
+.badge-pending,
+.badge-maintenance {
+    background-color: var(--color-warning-bg);
+    color: var(--color-warning-text);
+}
+
+.badge-rejected {
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger-text);
+}
+
+.badge-cancelled,
+.badge-inactive {
+    background-color: var(--color-neutral-bg);
+    color: var(--color-neutral-text);
+}

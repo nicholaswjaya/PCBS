@@ -1,0 +1,145 @@
+/* ==========================================
+   PAGE: Facility Catalog (Screen 04)
+   ========================================== */
+.catalog-filters {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 16px;
+    align-items: end;
+}
+
+.catalog-filters .label-wrapper {
+    margin-top: 0;
+}
+
+.catalog-meta {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+}
+
+/* 2x2 Facility Cards Grid */
+.facility-grid {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* Card Modifier: Facility Item */
+.card-facility {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 256px;
+    padding: 24px;
+    transition: border-color 0.15s ease;
+}
+
+.card-facility[hidden] {
+    display: none;
+}
+
+.card-facility:hover {
+    border-color: var(--color-border-strong);
+}
+
+.facility-card-spacer {
+    min-height: 76px;
+}
+
+.facility-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.facility-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.facility-card-head h2 {
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+}
+
+.facility-submeta {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+}
+
+.facility-location {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+}
+
+.facility-location img {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.facility-card-footer {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.facility-rule {
+    font-size: 0.76rem;
+    font-weight: 500;
+}
+
+.facility-rule-info {
+    color: var(--color-accent);
+}
+
+.facility-rule-warning {
+    color: var(--color-warning-text);
+}
+
+.catalog-empty {
+    margin-top: 16px;
+    text-align: center;
+    padding: 36px 24px;
+}
+
+.catalog-empty[hidden] {
+    display: none;
+}
+
+.catalog-banner {
+    margin-top: 20px;
+}
+
+@media (max-width: 960px) {
+    .catalog-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .facility-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .facility-card-spacer {
+        min-height: 32px;
+    }
+}

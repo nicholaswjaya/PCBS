@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Review Auditorium Request · Pradita Court Booking System</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="../styles/main.css">
+        <script src="../js/script.js" defer></script>
+        <script src="../js/admin-requests.js" defer></script>
+    </head>
+    <body data-role="admin">
+        <div class="app-container">
+            <aside class="sidebar">
+                <div class="navbar navbar-content">
+                    <div class="icon-images side-icon">
+                        <img src="../images/graduation-cap.svg" alt="PCBS logo">
+                    </div>
+                    <div class="brand">
+                        <p>
+                            <span class="icon-title side-title">PCBS</span><br>
+                            <span class="icon-subtitle side-subtitle">PRADITA UNIVERSITY</span>
+                        </p>
+                    </div>
+                </div>
+
+                <nav class="side-card side-nav">
+                    <span class="nav-section-title">ADMIN BM WORKSPACE</span>
+                    <ul class="side-link">
+                        <li>
+                            <a href="dashboard-admin.html">
+                                <img src="../images/dashboard-gray-icon.svg" alt="" class="icon icon-default">
+                                <img src="../images/dashboard-white-icon.svg" alt="" class="icon icon-active">
+                                <span class="side-link-title">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="side-active">
+                            <a href="requests-admin.html">
+                                <img src="../images/requests-gray-icon.svg" alt="" class="icon icon-default">
+                                <img src="../images/requests-white-icon.svg" alt="" class="icon icon-active">
+                                <span class="side-link-title">Auditorium requests</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="facilities-admin.html">
+                                <img src="../images/facility-gray-icon.svg" alt="" class="icon icon-default">
+                                <img src="../images/facility-white-icon.svg" alt="" class="icon icon-active">
+                                <span class="side-link-title">Facility management</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="recap-admin.html">
+                                <img src="../images/recap-gray-icon.svg" alt="" class="icon icon-default">
+                                <img src="../images/recap-white-icon.svg" alt="" class="icon icon-active">
+                                <span class="side-link-title">Booking recap</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="side-card side-announcement">
+                    <img src="../images/shield-check-icon.svg" class="icon-images side-icon" alt="shield-check">
+                    <span class="nav-section-title">A well-managed campus</span>
+                    <p class="card-text">
+                        Review auditorium requests and keep facility information up to date.
+                    </p>
+                </div>
+
+                <div class="side-card side-logout">
+                    <a href="recap-admin.html">
+                        <span class="side-link-title">Booking guide</span>
+                    </a>
+                    <a href="../index.html">
+                        <img src="../images/logout-icon.svg" class="icon icon-default" alt="logout">
+                        <span class="side-link-title">Sign out</span>
+                    </a>
+                </div>
+            </aside>
+
+            <div class="main-wrapper">
+                <header class="topbar">
+                    <div class="topbar-content topbar-left">
+                        <ul class="breadcrump">
+                            <li>PCBS</li>
+                            <li>&rsaquo;</li>
+                            <li><a href="requests-admin.html">Auditorium requests</a></li>
+                        </ul>
+                    </div>
+                    <div class="topbar-content topbar-right">
+                        <div class="topbar-date">
+                            <span id="current-date">Wed, 21 Oct 2026</span>
+                        </div>
+                        <span class="topbar-divider">|</span>
+                        <div class="topbar-user">
+                            <div class="topbar-user-icon">RW</div>
+                            <div class="topbar-user-name">
+                                <span id="nama-user">Rina Wulandari</span>
+                                <div class="topbar-user-role">
+                                    <span id="role-user">Admin BM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <main class="page-content">
+                    <!-- 1. PAGE INTRO HEADER -->
+                    <section class="dashboard-header">
+                        <div class="dashboard-content">
+                            <div class="dashboard-intro">
+                                <div class="dashboard-intro-title">
+                                    <h1>Review auditorium request</h1>
+                                </div>
+                                <div class="dashboard-intro-description">
+                                    <p>Confirm the request details before making an approval decision.</p>
+                                </div>
+                            </div>
+                            <div class="dashboard-action">
+                                <a href="dashboard-admin.html" class="action-button action-button-booking action-button-outline">
+                                    Back to requests
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 2. REQUEST DETAIL & DECISION PANEL -->
+                    <section class="review-layout">
+                        <div class="review-main-col">
+                            <article class="card card-request-detail">
+                                <div class="request-top-row">
+                                    <div class="request-top-id">
+                                        <span class="outcome-label">BOOKING REQUEST</span>
+                                        <h2 id="request-id-heading">PB-261021-014</h2>
+                                    </div>
+                                    <span id="request-status-badge" class="badge badge-pending">Pending</span>
+                                </div>
+
+                                <div class="request-facility-row">
+                                    <div class="request-facility-icon">
+                                        <img src="../images/presentation-blue-icon.svg" alt="">
+                                    </div>
+                                    <div class="request-facility-text">
+                                        <h2 id="request-facility-name">Auditorium 1</h2>
+                                        <p id="request-facility-sub">Main Building &middot; Level 2 &middot; Admin BM approval required</p>
+                                    </div>
+                                </div>
+
+                                <div class="request-meta-grid">
+                                    <div>
+                                        <span id="request-date-value" class="cell-primary">Saturday, 24 Oct 2026</span>
+                                        <span class="cell-secondary">Booking date</span>
+                                    </div>
+                                    <div>
+                                        <span id="request-time-value" class="cell-primary">13:00&ndash;16:00 WIB</span>
+                                        <span id="request-duration-note" class="cell-secondary">3 hours &middot; time held while Pending</span>
+                                    </div>
+                                </div>
+
+                                <div class="request-purpose-box">
+                                    <span class="outcome-label">PURPOSE OF BOOKING</span>
+                                    <h3 id="request-purpose-title">Student leadership seminar</h3>
+                                    <p id="request-purpose-desc">
+                                        A student-led leadership seminar for 80 participants, organized by the Student Executive Board. Activities include a keynote session, group discussion and closing presentation.
+                                    </p>
+                                </div>
+
+                                <div class="request-requester-section">
+                                    <span class="outcome-label">REQUESTER</span>
+                                    <div class="request-meta-grid">
+                                        <div>
+                                            <span id="requester-name" class="cell-primary">Nadia Putri</span>
+                                            <span id="requester-nim" class="cell-secondary">NIM 2024010123 &middot; Informatics</span>
+                                        </div>
+                                        <div>
+                                            <span id="requester-org" class="cell-primary">Student Executive Board</span>
+                                            <span class="cell-secondary">Student organization</span>
+                                        </div>
+                                        <div>
+                                            <span id="requester-email" class="cell-primary">nadia.putri@student.pradita.ac.id</span>
+                                            <span class="cell-secondary">University email</span>
+                                        </div>
+                                        <div>
+                                            <span id="requester-phone" class="cell-primary">0812 3456 7890</span>
+                                            <span class="cell-secondary">Phone number</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p id="request-audit-note" class="request-audit-note">
+                                    Submitted 21 Oct 2026 at 09:15 WIB &middot; No decision recorded
+                                </p>
+                            </article>
+
+                            <div id="request-state-banner" class="alert alert-info">
+                                <img id="request-state-icon" src="../images/info-blue-icon.svg" alt="" class="alert-icon">
+                                <div class="alert-body">
+                                    <strong id="request-state-title" class="alert-title">This request is still Pending</strong>
+                                    <p id="request-state-text" class="alert-text">
+                                        The central record has not changed. The examples below show the two possible outcomes after an Admin BM decision.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="review-side-col">
+                            <div class="card card-decision">
+                                <div class="card-title card-title-large">
+                                    <h2>Admin BM decision</h2>
+                                    <p>Review the purpose and availability before deciding.</p>
+                                </div>
+
+                                <div class="alert alert-success">
+                                    <img src="../images/check-circle-green-icon.svg" alt="" class="alert-icon">
+                                    <div class="alert-body">
+                                        <strong class="alert-title">No overlapping request</strong>
+                                        <p id="conflict-check-text" class="alert-text">
+                                            24 Oct &middot; 13:00&ndash;16:00 is held by this request. No other Pending or Approved booking conflicts for Auditorium 1.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="label-wrapper">
+                                        <label for="decision-note">Note to requester (optional)</label>
+                                    </div>
+                                    <div class="input-wrapper textarea-wrapper">
+                                        <textarea id="decision-note" placeholder="Add a note about your decision..."></textarea>
+                                    </div>
+                                    <span class="field-hint">A short reason is helpful if you reject a request.</span>
+                                </div>
+
+                                <div class="decision-actions">
+                                    <button type="button" id="btn-approve-request" class="action-button action-button-booking action-button-full">
+                                        <img src="../images/check-white-icon.svg" alt="">
+                                        Approve request
+                                    </button>
+                                    <button type="button" id="btn-reject-request" class="action-button action-button-booking action-button-danger action-button-full">
+                                        <img src="../images/x-white-icon.svg" alt="">
+                                        Reject request
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="card card-checklist">
+                                <h2>Review checklist</h2>
+                                <ul class="checklist-items">
+                                    <li>
+                                        <img src="../images/stats-approved-blue-icon.svg" alt="">
+                                        <span>Facility is active and accepts requests</span>
+                                    </li>
+                                    <li>
+                                        <img src="../images/stats-approved-blue-icon.svg" alt="">
+                                        <span>Purpose and requester details are complete</span>
+                                    </li>
+                                    <li>
+                                        <img src="../images/stats-approved-blue-icon.svg" alt="">
+                                        <span>Time is within operating hours</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3. ALTERNATIVE OUTCOME EXAMPLES -->
+                    <section class="review-outcomes-section">
+                        <span class="outcome-label">ALTERNATIVE OUTCOME EXAMPLES &middot; NOT YET APPLIED TO THIS REQUEST</span>
+                        <div class="review-outcomes-grid">
+                            <div id="preview-approved" class="alert alert-success">
+                                <img src="../images/check-circle-green-icon.svg" alt="" class="alert-icon">
+                                <div class="alert-body">
+                                    <strong class="alert-title">If approved &rarr; Approved</strong>
+                                    <p class="alert-text">
+                                        Request approved successfully. 24 Oct, 13:00&ndash;16:00 remains blocked for this event. The new status appears in history and recap.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div id="preview-rejected" class="alert alert-danger">
+                                <img src="../images/alert-circle-red-icon.svg" alt="" class="alert-icon">
+                                <div class="alert-body">
+                                    <strong class="alert-title">If rejected &rarr; Rejected</strong>
+                                    <p class="alert-text">
+                                        Request rejected. 24 Oct, 13:00&ndash;16:00 is released for new bookings. The decision and note appear in history and recap.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+
+                <footer class="app-footer">
+                    <span>PCBS &middot; Pradita University &middot; Building Management</span>
+                    <span>Academic project proposal &middot; 2026</span>
+                </footer>
+            </div>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,22 @@
+{
+    "users": [
+        {
+            "id": 1,
+            "name": "Nicholas Wijaya",
+            "role": "Student",
+            "nim": "2024010123"
+        },
+        {
+            "id": 2,
+            "name": "Gabriel Putra",
+            "role": "Student",
+            "nim": "2024010145"
+        },
+        {
+            "id": 3,
+            "name": "Rina Wulandari",
+            "role": "Admin BM",
+            "nim": ""
+        }
+    ]
+}

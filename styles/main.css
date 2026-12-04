@@ -1,0 +1,43 @@
+/* 1. Base Styles (Tokens, Reset & Dasar Tipografi) */
+@import 'base/variables.css';
+@import 'base/reset.css';
+@import 'base/typography.css';
+@import 'base/container.css';
+
+/* 2. Layout Styles (Struktur Global / Pembungkus Makro) */
+@import 'layout/navbar.css';
+@import 'layout/footer.css';
+@import 'layout/sidebar.css';
+@import 'layout/topbar.css';
+
+/* 3. Component Styles (Visual Komponen Reusable) */
+@import 'components/card.css';
+@import 'components/button.css';
+@import 'components/form.css';
+@import 'components/icon.css';
+@import 'components/badge.css';
+@import 'components/alert.css';
+@import 'components/table.css';
+
+/* 4. Page-Specific Styles (Layout Khusus Per Halaman) */
+@import 'pages/login.css';
+@import 'pages/dashboard.css';
+@import 'pages/facilities.css';
+@import 'pages/booking.css';
+@import 'pages/history.css';
+@import 'pages/admin-dashboard.css';
+@import 'pages/admin-requests.css';
+@import 'pages/admin-facilities.css';
+@import 'pages/admin-recap.css';
+
+/* BASIC */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--color-bg-page);
+    font-family: var(--font-main);
+}

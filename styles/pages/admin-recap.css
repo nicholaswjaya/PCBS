@@ -1,0 +1,66 @@
+/* ==========================================
+   PAGE: Booking Recap (Screen 11)
+   ========================================== */
+.card-recap-filter {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.recap-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.recap-filter-grid .label-wrapper {
+    margin-top: 0;
+}
+
+.card-recap-records {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.recap-summary-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    color: var(--color-text-dark);
+}
+
+.recap-pill-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+
+.recap-table tr[hidden] {
+    display: none;
+}
+
+.recap-banner {
+    margin-top: 20px;
+}
+
+@media (max-width: 1080px) {
+    .recap-filter-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .recap-filter-grid {
+        grid-template-columns: 1fr;
+    }
+}

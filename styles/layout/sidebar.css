@@ -1,0 +1,157 @@
+.navbar-content {
+    min-width: 180px;
+    margin: 4px 0 0 0;
+}
+
+.side-icon {
+    background-color: var(--color-bg-side);
+}
+
+.side-title {
+    color: var(--color-text-inverse);
+    font-size: 1.25rem;
+}
+
+.side-subtitle {
+    color: var(--color-text-placeholder);
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+}
+
+.side-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 88%;
+    min-width: 180px;
+    border-radius: 10px;
+    gap: 8px;
+    padding: 10px;
+}
+
+.nav-section-title {
+    display: block;
+    margin-left: 4px;
+    font-family: var(--font-body);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--color-text-placeholder);
+}
+
+.side-link {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.side-link li a {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    color: var(--color-text-placeholder);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.side-link li:not(.side-active) a:hover {
+    background-color: var(--color-bg-side);
+}
+
+.side-link-title {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    color: var(--color-text-placeholder);
+}
+
+.side-link li .icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* Active State */
+.side-link .side-active {
+    background-color: var(--color-accent);
+    border-radius: 8px;
+}
+
+.side-link .side-active .side-link-title {
+    color: var(--color-text-inverse);
+    font-weight: 600;
+}
+
+.side-link .icon-active {
+    display: none;
+}
+
+.side-link li.side-active .icon-default {
+    display: none;
+}
+
+.side-link li.side-active .icon-active {
+    display: flex;
+}
+
+/* Second Section */
+.side-announcement {
+    width: 88%;
+    min-width: 150px;
+    padding: 16px;
+    background-color: var(--color-bg-side);
+}
+
+.side-announcement .side-icon {
+    width: 32px;
+}
+
+.side-announcement .nav-section-title {
+    margin-left: 0;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.4;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    color: var(--color-text-inverse);
+}
+
+.side-announcement .card-text {
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    line-height: 1.5;
+    color: var(--color-text-placeholder);
+}
+
+/* Logout Section */
+.side-logout {
+    margin-top: auto;
+    margin-bottom: 12px;
+    gap: 4px;
+}
+
+.side-logout a {
+    padding: 8px 6px;
+    gap: 8px;
+    display: flex;
+    align-items: center;
+    background-color: transparent;
+    width: 100%;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background-color 0.15s ease;
+}
+
+.side-logout a:hover .side-link-title {
+    color: var(--color-text-inverse);
+}
+
+.side-logout .icon {
+    width: 16px;
+    height: 16px;
+}

@@ -1,0 +1,107 @@
+.action-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 18px;
+    background-color: var(--color-accent);
+    color: var(--color-text-inverse);
+    border: 1px solid var(--color-accent);
+    border-radius: 8px;
+    text-decoration: none;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.action-button:hover {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+}
+
+.action-button img {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+.action-button.action-button-booking {
+    height: 42px;
+    padding: 0 20px;
+}
+
+.action-button.action-button-full {
+    width: 100%;
+}
+
+/* White Surface Button on Dark Cards */
+.action-button.action-button-surface {
+    background-color: var(--color-bg-card);
+    border-color: var(--color-bg-card);
+    color: var(--color-accent);
+}
+
+.action-button.action-button-surface:hover {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent-soft);
+}
+
+/* Subtle Bordered Outline Button */
+.action-button.action-button-outline {
+    background-color: var(--color-bg-card);
+    border-color: var(--color-border);
+    color: var(--color-accent);
+}
+
+.action-button.action-button-outline:hover {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent-border);
+}
+
+/* Danger / Reject Button */
+.action-button.action-button-danger {
+    background-color: var(--color-danger);
+    border-color: var(--color-danger);
+    color: var(--color-text-inverse);
+}
+
+.action-button.action-button-danger:hover {
+    background-color: var(--color-danger-hover);
+    border-color: var(--color-danger-hover);
+}
+
+/* Muted / Disabled Unavailable Button */
+.action-button.action-button-muted,
+.action-button:disabled {
+    background-color: var(--color-neutral-bg);
+    border-color: var(--color-neutral-bg);
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+}
+
+/* Inline Card Text Link */
+.card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.card-link:hover {
+    color: var(--color-accent-hover);
+}
+
+.card-link img {
+    width: 15px;
+    height: 15px;
+}

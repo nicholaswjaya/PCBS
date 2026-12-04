@@ -1,0 +1,36 @@
+/* Login Page */
+.card-footer-text {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+}
+
+.card-footer-text p {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+}
+
+/* Main Pages */
+.app-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 36px 26px;
+    margin-top: auto;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.app-footer span {
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 768px) {
+    .app-footer {
+        padding: 16px 18px 22px;
+    }
+}
