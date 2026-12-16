@@ -1,3 +1,21 @@
+<?php
+$role_halaman = 'mahasiswa';
+require '../auth/cek_login.php';
+require '../config/koneksi.php';
+
+$daftar = [];
+$aktif = 0;
+$hasil = mysqli_query($koneksi, "SELECT * FROM facilities ORDER BY nama_fasilitas");
+while ($baris = mysqli_fetch_assoc($hasil)) {
+    $daftar[] = $baris;
+    if ($baris['status_operasional'] == 'Aktif') {
+        $aktif++;
+    }
+}
+
+$label = ['Aktif' => 'Active', 'Maintenance' => 'Maintenance', 'Nonaktif' => 'Inactive'];
+$kode  = ['Aktif' => 'active', 'Maintenance' => 'maintenance', 'Nonaktif' => 'inactive'];
+?>
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -27,28 +45,28 @@
                     <span class="nav-section-title">STUDENT WORKSPACE</span>
                     <ul class="side-link">
                         <li>
-                            <a href="dashboard-user.html">
+                            <a href="dashboard-user.php">
                                 <img src="../images/dashboard-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/dashboard-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Dashboard</span>
                             </a>
                         </li>
                         <li class="side-active">
-                            <a href="facilities-user.html">
+                            <a href="facilities-user.php">
                                 <img src="../images/browse-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/browse-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Browse facilities</span>
                             </a>
                         </li>
                         <li>
-                            <a href="booking-user.html">
+                            <a href="booking-user.php">
                                 <img src="../images/booking-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/booking-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">New booking</span>
                             </a>
                         </li>
                         <li>
-                            <a href="history-user.html">
+                            <a href="history-user.php">
                                 <img src="../images/history-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/history-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">My booking history</span>
@@ -62,15 +80,15 @@
                     <span class="nav-section-title">Your space to play &amp; gather</span>
                     <p class="card-text">
                         Submit your booking request online.<br>
-                        All facility bookings are reviewed by Admin BM.
+                        Only auditorium bookings need Admin BM review.
                     </p>
                 </div>
 
                 <div class="side-card side-logout">
-                    <a href="facilities-user.html">
+                    <a href="facilities-user.php">
                         <span class="side-link-title">Booking guide</span>
                     </a>
-                    <a href="../index.html">
+                    <a href="../auth/logout.php">
                         <img src="../images/logout-icon.svg" class="icon icon-default" alt="logout">
                         <span class="side-link-title">Sign out</span>
                     </a>
@@ -83,7 +101,7 @@
                         <ul class="breadcrump">
                             <li>PCBS</li>
                             <li>&rsaquo;</li>
-                            <li><a href="facilities-user.html">Browse facilities</a></li>
+                            <li><a href="facilities-user.php">Browse facilities</a></li>
                         </ul>
                     </div>
                     <div class="topbar-content topbar-right">
@@ -96,11 +114,11 @@
                                 <img src="../images/user-icon.svg" alt="user-icon">
                             </div>
                             <div class="topbar-user-name">
-                                <span id="nama-user">Nicholas Wijaya</span>
+                                <span id="nama-user"><?= htmlspecialchars($_SESSION['nama_lengkap']) ?></span>
                                 <div class="topbar-user-role">
                                     <span id="role-user">Student</span>
                                     <span>&bull;</span>
-                                    <span id="nim-user">2024010123</span>
+                                    <span id="nim-user"><?= htmlspecialchars($_SESSION['nim_nik']) ?></span>
                                 </div>
                             </div>
                         </div>
@@ -165,90 +183,46 @@
 
                     <!-- 3. CATALOG META SUMMARY -->
                     <div class="catalog-meta">
-                        <span id="facility-count-summary">3 facilities &middot; 3 available for new bookings</span>
+                        <span id="facility-count-summary"><?= count($daftar) ?> facilities &middot; <?= $aktif ?> available for new bookings</span>
                         <span>Campus time &middot; WIB (UTC+7)</span>
                     </div>
 
                     <!-- 4. FACILITY CARDS GRID -->
                     <section class="facility-grid">
+                        <?php foreach ($daftar as $f) { ?>
+                        <?php $jenis = $f['jenis_fasilitas'] == 'auditorium' ? 'Auditorium' : 'Sports court'; ?>
                         <article
                             class="card card-facility"
-                            data-search="Auditorium 1 Main Building Level 2"
-                            data-type="auditorium"
-                            data-status="active"
+                            data-search="<?= htmlspecialchars($f['nama_fasilitas'] . ' ' . $f['lokasi']) ?>"
+                            data-type="<?= $f['jenis_fasilitas'] == 'auditorium' ? 'auditorium' : 'sports-court' ?>"
+                            data-status="<?= $kode[$f['status_operasional']] ?>"
                         >
                             <div class="facility-card-spacer"></div>
                             <div class="facility-card-body">
                                 <div class="facility-card-head">
-                                    <h2>Auditorium 1</h2>
-                                    <span class="badge badge-active">Active</span>
+                                    <h2><?= htmlspecialchars($f['nama_fasilitas']) ?></h2>
+                                    <span class="badge badge-<?= $kode[$f['status_operasional']] ?>"><?= $label[$f['status_operasional']] ?></span>
                                 </div>
-                                <span class="facility-submeta">Auditorium &middot; 08:00&ndash;20:00</span>
+                                <span class="facility-submeta"><?= $jenis ?><?= $f['kapasitas'] ? ' &middot; ' . $f['kapasitas'] . ' people' : '' ?></span>
                                 <div class="facility-location">
                                     <img src="../images/map-pin-gray-icon.svg" alt="">
-                                    <span>Main Building &middot; Level 2</span>
+                                    <span><?= htmlspecialchars($f['lokasi']) ?></span>
                                 </div>
+                                <p><?= htmlspecialchars((string) $f['deskripsi']) ?></p>
                                 <div class="facility-card-footer">
-                                    <span class="facility-rule facility-rule-info">Admin BM approval required</span>
-                                    <a href="booking-user.html?facility=auditorium-1" class="action-button action-button-outline">
-                                        Check availability
-                                    </a>
+                                    <span class="facility-rule facility-rule-info"><?= $f['butuh_approval'] == 1 ? 'Admin BM approval required' : 'Approved automatically' ?></span>
+                                    <?php if ($f['status_operasional'] == 'Aktif') { ?>
+                                        <a href="booking-user.php?facility_id=<?= $f['facility_id'] ?>" class="action-button action-button-outline">
+                                            Check availability
+                                        </a>
+                                    <?php } else { ?>
+                                        <span class="table-link-muted">Not available</span>
+                                    <?php } ?>
                                 </div>
                             </div>
                         </article>
-
-                        <article
-                            class="card card-facility"
-                            data-search="Auditorium 2 Main Building Level 3"
-                            data-type="auditorium"
-                            data-status="active"
-                        >
-                            <div class="facility-card-spacer"></div>
-                            <div class="facility-card-body">
-                                <div class="facility-card-head">
-                                    <h2>Auditorium 2</h2>
-                                    <span class="badge badge-active">Active</span>
-                                </div>
-                                <span class="facility-submeta">Auditorium &middot; 08:00&ndash;20:00</span>
-                                <div class="facility-location">
-                                    <img src="../images/map-pin-gray-icon.svg" alt="">
-                                    <span>Main Building &middot; Level 3</span>
-                                </div>
-                                <div class="facility-card-footer">
-                                    <span class="facility-rule facility-rule-info">Admin BM approval required</span>
-                                    <a href="booking-user.html?facility=auditorium-2" class="action-button action-button-outline">
-                                        Check availability
-                                    </a>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article
-                            class="card card-facility"
-                            data-search="Outdoor Multipurpose Court Outdoor Sports Area Ground level"
-                            data-type="sports-court"
-                            data-status="active"
-                        >
-                            <div class="facility-card-spacer"></div>
-                            <div class="facility-card-body">
-                                <div class="facility-card-head">
-                                    <h2>Outdoor Multipurpose Court</h2>
-                                    <span class="badge badge-active">Active</span>
-                                </div>
-                                <span class="facility-submeta">Sports court &middot; 08:00&ndash;20:00</span>
-                                <div class="facility-location">
-                                    <img src="../images/map-pin-gray-icon.svg" alt="">
-                                    <span>Outdoor Sports Area &middot; Ground level</span>
-                                </div>
-                                <div class="facility-card-footer">
-                                    <span class="facility-rule facility-rule-info">Admin BM approval required</span>
-                                    <a href="booking-user.html?facility=outdoor-court" class="action-button action-button-outline">
-                                        Check availability
-                                    </a>
-                                </div>
-                            </div>
-                        </article>
-                    </section>
+                        <?php } ?>
+</section>
 
                     <div id="facility-empty-state" class="card catalog-empty" hidden>
                         <h3>No matching facilities found</h3>
@@ -261,7 +235,7 @@
                         <div class="alert-body">
                             <strong class="alert-title">Only active facilities accept new bookings</strong>
                             <p class="alert-text">
-                                Pending and Approved requests block overlapping times. Rejected and Cancelled requests release their slots. All facility bookings require Admin BM review.
+                                Pending and Approved requests block overlapping times. Rejected and Cancelled requests release their slots. Auditorium bookings require Admin BM review; sports courts are approved automatically.
                             </p>
                         </div>
                     </div>

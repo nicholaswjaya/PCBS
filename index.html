@@ -5,7 +5,7 @@
         <title>Pradita Court Booking System</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="styles/main.css">
-        <script src="script.js" defer></script>
+        <script src="js/script.js" defer></script>
     </head>
     <body>
         <nav class="navbar navbar-login">
@@ -24,19 +24,20 @@
             </div>
             <div class="login-tab">
                 <div class="tab-group">
-                    <button type="button" class="tab-btn active">
+                    <button type="button" class="tab-btn active" data-role="mahasiswa">
                         <img src="images/user-gray-icon.svg" alt="" class="icon icon-default">
                         <img src="images/user-white-icon.svg" alt="" class="icon icon-active">
                         <span>Student</span>
                     </button>
-                    <button type="button" class="tab-btn">
+                    <button type="button" class="tab-btn" data-role="admin_bm">
                         <img src="images/shield-gray-icon.svg" alt="" class="icon icon-default">
                         <img src="images/shield-white-icon.svg" alt="" class="icon icon-active">
                         <span>Admin BM</span>
                     </button>
                 </div>
                 <!-- 2. FORM INPUT -->
-                <form class="login-form">
+                <form class="login-form" action="auth/login.php" method="post">
+                    <input type="hidden" name="login_sebagai" id="login-sebagai" value="mahasiswa">
                     <!-- Input Email -->
                     <div class="form-group">
                         <div class="label-wrapper">
@@ -46,7 +47,7 @@
                             <span class="input-icon">
                                 <img src="images/mail-gray-icon.svg" alt="">
                             </span>
-                            <input type="email" id="email" placeholder="Enter your email address" required>
+                            <input type="email" id="email" name="email" placeholder="Enter your email address" required>
                         </div>
                     </div>
                     <!-- Input Password -->
@@ -58,7 +59,7 @@
                             <span class="input-icon">
                                 <img src="images/lock-gray-icon.svg" alt="">
                             </span>
-                            <input type="password" id="password" placeholder="Enter your password" required>
+                            <input type="password" id="password" name="password" placeholder="Enter your password" required>
                             <button type="button" class="toogle-password" aria-label="Toggle password visibility">
                                 <img src="images/eye-off-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="images/eye-gray-icon.svg" alt="" class="icon icon-active">

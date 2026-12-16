@@ -1,3 +1,60 @@
+<?php
+$role_halaman = 'admin_bm';
+require '../auth/cek_login.php';
+require '../config/koneksi.php';
+
+// Ambil semua fasilitas
+$daftar = [];
+$hasil = mysqli_query($koneksi, "SELECT f.*,
+                                   (SELECT COUNT(*) FROM bookings b
+                                    WHERE b.facility_id = f.facility_id
+                                      AND b.status IN ('Pending', 'Approved')
+                                      AND b.tanggal_pinjam >= CURDATE()) AS booking_mendatang
+                                 FROM facilities f ORDER BY f.facility_id");
+while ($baris = mysqli_fetch_assoc($hasil)) {
+    $daftar[] = $baris;
+}
+
+// Isi awal form (kosong = mode tambah)
+$form = [
+    'facility_id' => 0, 'nama_fasilitas' => '', 'jenis_fasilitas' => 'lapangan',
+    'lokasi' => '', 'kapasitas' => '', 'deskripsi' => '', 'status_operasional' => 'Aktif'
+];
+$mode = 'tambah';
+
+// Kalau URL berisi ?edit=ID atau ?lihat=ID, isi form dengan data fasilitas itu
+$id_dipilih = (int) ($_GET['edit'] ?? $_GET['lihat'] ?? 0);
+foreach ($daftar as $f) {
+    if ($f['facility_id'] == $id_dipilih) {
+        $form = $f;
+        $mode = isset($_GET['lihat']) ? 'lihat' : 'edit';
+    }
+}
+$kunci = ($mode == 'lihat') ? 'disabled' : '';
+
+// Hitung jumlah per status
+$jumlah = ['Aktif' => 0, 'Maintenance' => 0, 'Nonaktif' => 0];
+foreach ($daftar as $f) {
+    $jumlah[$f['status_operasional']]++;
+}
+
+// Teks, warna label, dan kode filter untuk tiap status
+$label = ['Aktif' => 'Active', 'Maintenance' => 'Maintenance', 'Nonaktif' => 'Inactive'];
+$kode  = ['Aktif' => 'active', 'Maintenance' => 'maintenance', 'Nonaktif' => 'inactive'];
+
+// Pesan setelah simpan / nonaktifkan
+$daftar_pesan = [
+    'ditambah'      => 'Fasilitas baru berhasil ditambahkan.',
+    'diubah'        => 'Perubahan fasilitas berhasil disimpan.',
+    'nonaktif'      => 'Fasilitas berhasil dinonaktifkan.',
+    'tidak_lengkap' => 'Gagal: nama, jenis, lokasi, dan status wajib diisi.',
+    'nama_dobel'    => 'Gagal: nama fasilitas sudah dipakai.',
+    'gagal'         => 'Gagal menyimpan ke database.'
+];
+$kode_pesan = (string) filter_input(INPUT_GET, 'pesan');
+$pesan = $daftar_pesan[$kode_pesan] ?? '';
+$berhasil = in_array($kode_pesan, ['ditambah', 'diubah', 'nonaktif']);
+?>
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -27,28 +84,28 @@
                     <span class="nav-section-title">ADMIN BM WORKSPACE</span>
                     <ul class="side-link">
                         <li>
-                            <a href="dashboard-admin.html">
+                            <a href="dashboard-admin.php">
                                 <img src="../images/dashboard-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/dashboard-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Dashboard</span>
                             </a>
                         </li>
                         <li>
-                            <a href="requests-admin.html">
+                            <a href="requests-admin.php">
                                 <img src="../images/requests-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/requests-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Auditorium requests</span>
                             </a>
                         </li>
                         <li class="side-active">
-                            <a href="facilities-admin.html">
+                            <a href="facilities-admin.php">
                                 <img src="../images/facility-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/facility-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Facility management</span>
                             </a>
                         </li>
                         <li>
-                            <a href="recap-admin.html">
+                            <a href="recap-admin.php">
                                 <img src="../images/recap-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/recap-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Booking recap</span>
@@ -66,10 +123,10 @@
                 </div>
 
                 <div class="side-card side-logout">
-                    <a href="recap-admin.html">
+                    <a href="recap-admin.php">
                         <span class="side-link-title">Booking guide</span>
                     </a>
-                    <a href="../index.html">
+                    <a href="../auth/logout.php">
                         <img src="../images/logout-icon.svg" class="icon icon-default" alt="logout">
                         <span class="side-link-title">Sign out</span>
                     </a>
@@ -82,7 +139,7 @@
                         <ul class="breadcrump">
                             <li>PCBS</li>
                             <li>&rsaquo;</li>
-                            <li><a href="facilities-admin.html">Facility management</a></li>
+                            <li><a href="facilities-admin.php">Facility management</a></li>
                         </ul>
                     </div>
                     <div class="topbar-content topbar-right">
@@ -91,9 +148,9 @@
                         </div>
                         <span class="topbar-divider">|</span>
                         <div class="topbar-user">
-                            <div class="topbar-user-icon">RW</div>
+                            <div class="topbar-user-icon"><?= htmlspecialchars(strtoupper(substr($_SESSION['nama_lengkap'], 0, 1))) ?></div>
                             <div class="topbar-user-name">
-                                <span id="nama-user">Rina Wulandari</span>
+                                <span id="nama-user"><?= htmlspecialchars($_SESSION['nama_lengkap']) ?></span>
                                 <div class="topbar-user-role">
                                     <span id="role-user">Admin BM</span>
                                 </div>
@@ -115,33 +172,45 @@
                                 </div>
                             </div>
                             <div class="dashboard-action">
-                                <button type="button" id="btn-add-facility" class="action-button action-button-booking">
+                                <a href="facilities-admin.php" class="action-button action-button-booking">
                                     <img src="../images/plus-white-icon.svg" alt="">
                                     Add facility
-                                </button>
-                            </div>
+                                </a>
+</div>
                         </div>
                     </section>
+
+                    <?php foreach ($daftar as $f) { ?>
+                        <?php if ($f['status_operasional'] != 'Aktif' && $f['booking_mendatang'] > 0) { ?>
+                            <div class="alert alert-warning">
+                                <img src="../images/info-amber-icon.svg" alt="" class="alert-icon">
+                                <div class="alert-body">
+                                    <strong class="alert-title"><?= htmlspecialchars($f['nama_fasilitas']) ?> tidak aktif, tapi masih punya <?= $f['booking_mendatang'] ?> booking mendatang</strong>
+                                    <p class="alert-text">Booking tersebut tidak otomatis dibatalkan. Cek di Booking recap dan hubungi peminjamnya.</p>
+                                </div>
+                            </div>
+                        <?php } ?>
+                    <?php } ?>
 
                     <!-- 2. COMPACT INLINE FACILITY STATS -->
                     <section class="facility-admin-stats">
                         <div class="card card-stat-inline">
-                            <span id="stat-fac-total" class="stat-inline-num">3</span>
+                            <span id="stat-fac-total" class="stat-inline-num"><?= count($daftar) ?></span>
                             <span class="stat-inline-label">Total facilities</span>
                         </div>
 
                         <div class="card card-stat-inline">
-                            <span id="stat-fac-active" class="stat-inline-num">3</span>
+                            <span id="stat-fac-active" class="stat-inline-num"><?= $jumlah['Aktif'] ?></span>
                             <span class="stat-inline-label">Active</span>
                         </div>
 
                         <div class="card card-stat-inline">
-                            <span id="stat-fac-maintenance" class="stat-inline-num">0</span>
+                            <span id="stat-fac-maintenance" class="stat-inline-num"><?= $jumlah['Maintenance'] ?></span>
                             <span class="stat-inline-label">Maintenance</span>
                         </div>
 
                         <div class="card card-stat-inline">
-                            <span id="stat-fac-inactive" class="stat-inline-num">0</span>
+                            <span id="stat-fac-inactive" class="stat-inline-num"><?= $jumlah['Nonaktif'] ?></span>
                             <span class="stat-inline-label">Inactive</span>
                         </div>
                     </section>
@@ -152,7 +221,7 @@
                             <div class="card card-campus-facilities">
                                 <div class="card-title card-title-large">
                                     <h2>Campus facilities</h2>
-                                    <p id="campus-facilities-sub">3 records &middot; choose View or Edit to inspect facility details.</p>
+                                    <p id="campus-facilities-sub"><?= count($daftar) ?> records &middot; choose View or Edit to inspect facility details.</p>
                                 </div>
 
                                 <div class="mgmt-filters">
@@ -192,96 +261,50 @@
                                             </tr>
                                         </thead>
                                         <tbody id="mgmt-table-body">
+                                            <?php foreach ($daftar as $f) { ?>
                                             <tr
-                                                class="mgmt-row-selected"
-                                                data-id="fac-1"
-                                                data-name="Auditorium 1"
-                                                data-type="Auditorium"
-                                                data-location="Main Building · Level 2"
-                                                data-status="active"
+                                                class="<?= $f['facility_id'] == $form['facility_id'] ? 'mgmt-row-selected' : '' ?>"
+                                                data-search="<?= htmlspecialchars($f['nama_fasilitas'] . ' ' . $f['jenis_fasilitas'] . ' ' . $f['lokasi']) ?>"
+                                                data-status="<?= $kode[$f['status_operasional']] ?>"
                                             >
                                                 <td>
-                                                    <span class="cell-primary">Auditorium 1</span>
-                                                    <span class="cell-secondary">Auditorium</span>
-                                                    <span class="cell-tertiary">Main Building &middot; Level 2</span>
+                                                    <span class="cell-primary"><?= htmlspecialchars($f['nama_fasilitas']) ?></span>
+                                                    <span class="cell-secondary"><?= $f['jenis_fasilitas'] == 'auditorium' ? 'Auditorium' : 'Sports court' ?></span>
+                                                    <span class="cell-tertiary"><?= htmlspecialchars($f['lokasi']) ?></span>
                                                 </td>
-                                                <td><span class="badge badge-active">Active</span></td>
+                                                <td><span class="badge badge-<?= $kode[$f['status_operasional']] ?>"><?= $label[$f['status_operasional']] ?></span></td>
                                                 <td>
-                                                    <span class="cell-secondary approval-required-text">Required</span>
-                                                    <span class="cell-tertiary approval-required-text">Admin BM</span>
+                                                    <?php if ($f['butuh_approval'] == 1) { ?>
+                                                        <span class="cell-secondary approval-required-text">Required</span>
+                                                        <span class="cell-tertiary approval-required-text">Admin BM</span>
+                                                    <?php } else { ?>
+                                                        <span class="cell-secondary">Automatic</span>
+                                                    <?php } ?>
                                                 </td>
                                                 <td>
                                                     <div class="mgmt-actions-cell">
                                                         <div class="mgmt-inline-links">
-                                                            <button type="button" class="table-link-btn table-link-primary" data-action="view">View</button>
-                                                            <button type="button" class="table-link-btn table-link-primary" data-action="edit">Edit</button>
+                                                            <a href="facilities-admin.php?lihat=<?= $f['facility_id'] ?>" class="table-link-btn table-link-primary">View</a>
+                                                            <a href="facilities-admin.php?edit=<?= $f['facility_id'] ?>" class="table-link-btn table-link-primary">Edit</a>
                                                         </div>
-                                                        <button type="button" class="table-link-btn table-link-danger" data-action="deactivate">Deactivate</button>
+                                                        <?php if ($f['status_operasional'] == 'Nonaktif') { ?>
+                                                            <span class="table-link-muted">Already inactive</span>
+                                                        <?php } else { ?>
+                                                            <form action="../proses/fasilitas_nonaktif.php" method="post" onsubmit="return confirm('Nonaktifkan fasilitas ini? Booking mendatang: <?= (int) $f['booking_mendatang'] ?>');">
+                                                                <input type="hidden" name="facility_id" value="<?= $f['facility_id'] ?>">
+                                                                <button type="submit" class="table-link-btn table-link-danger">Deactivate</button>
+                                                            </form>
+                                                        <?php } ?>
                                                     </div>
                                                 </td>
                                             </tr>
-
-                                            <tr
-                                                data-id="fac-2"
-                                                data-name="Auditorium 2"
-                                                data-type="Auditorium"
-                                                data-location="Main Building · Level 3"
-                                                data-status="active"
-                                            >
-                                                <td>
-                                                    <span class="cell-primary">Auditorium 2</span>
-                                                    <span class="cell-secondary">Auditorium</span>
-                                                    <span class="cell-tertiary">Main Building &middot; Level 3</span>
-                                                </td>
-                                                <td><span class="badge badge-active">Active</span></td>
-                                                <td>
-                                                    <span class="cell-secondary approval-required-text">Required</span>
-                                                    <span class="cell-tertiary approval-required-text">Admin BM</span>
-                                                </td>
-                                                <td>
-                                                    <div class="mgmt-actions-cell">
-                                                        <div class="mgmt-inline-links">
-                                                            <button type="button" class="table-link-btn table-link-primary" data-action="view">View</button>
-                                                            <button type="button" class="table-link-btn table-link-primary" data-action="edit">Edit</button>
-                                                        </div>
-                                                        <button type="button" class="table-link-btn table-link-danger" data-action="deactivate">Deactivate</button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-
-                                            <tr
-                                                data-id="fac-3"
-                                                data-name="Outdoor Multipurpose Court"
-                                                data-type="Sports court"
-                                                data-location="Outdoor Sports Area · Ground level"
-                                                data-status="active"
-                                            >
-                                                <td>
-                                                    <span class="cell-primary">Outdoor Multipurpose Court</span>
-                                                    <span class="cell-secondary">Sports court</span>
-                                                    <span class="cell-tertiary">Outdoor Sports Area &middot; Ground level</span>
-                                                </td>
-                                                <td><span class="badge badge-active">Active</span></td>
-                                                <td>
-                                                    <span class="cell-secondary approval-required-text">Required</span>
-                                                    <span class="cell-tertiary approval-required-text">Admin BM</span>
-                                                </td>
-                                                <td>
-                                                    <div class="mgmt-actions-cell">
-                                                        <div class="mgmt-inline-links">
-                                                            <button type="button" class="table-link-btn table-link-primary" data-action="view">View</button>
-                                                            <button type="button" class="table-link-btn table-link-primary" data-action="edit">Edit</button>
-                                                        </div>
-                                                        <button type="button" class="table-link-btn table-link-danger" data-action="deactivate">Deactivate</button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        </tbody>
+                                            <?php } ?>
+</tbody>
                                     </table>
                                 </div>
 
                                 <p class="booking-footnote">
-                                    Approval rules follow facility type. Deactivation prevents new bookings; existing records remain in the booking recap.
+                                    Auditorium bookings need Admin BM approval; sports courts are approved automatically. Deactivation prevents new bookings; existing records remain in the booking recap.
                                 </p>
                             </div>
 
@@ -298,17 +321,19 @@
 
                         <aside class="card card-edit-facility">
                             <div class="card-title card-title-large">
-                                <h2 id="editor-heading">Edit facility</h2>
-                                <p id="editor-subheading">Selected record &middot; Auditorium 1</p>
+                                <h2 id="editor-heading"><?= $mode == 'tambah' ? 'Add facility' : ($mode == 'edit' ? 'Edit facility' : 'Facility details') ?></h2>
+                                <p id="editor-subheading"><?= $mode == 'tambah' ? 'Create a new campus facility record' : 'Selected record &middot; ' . htmlspecialchars($form['nama_fasilitas']) ?></p>
                             </div>
 
-                            <form id="facility-editor-form" class="editor-fields">
+                            <form id="facility-editor-form" class="editor-fields" action="../proses/fasilitas_simpan.php" method="post">
+                                <input type="hidden" name="facility_id" value="<?= $form['facility_id'] ?>">
+
                                 <div class="form-group">
                                     <div class="label-wrapper">
                                         <label for="edit-facility-name">Facility name *</label>
                                     </div>
                                     <div class="input-wrapper">
-                                        <input type="text" id="edit-facility-name" value="Auditorium 1" required>
+                                        <input type="text" id="edit-facility-name" name="nama_fasilitas" maxlength="100" value="<?= htmlspecialchars($form['nama_fasilitas']) ?>" required <?= $kunci ?>>
                                     </div>
                                 </div>
 
@@ -317,9 +342,9 @@
                                         <label for="edit-facility-type">Facility type *</label>
                                     </div>
                                     <div class="input-wrapper select-wrapper">
-                                        <select id="edit-facility-type">
-                                            <option value="Auditorium" selected>Auditorium</option>
-                                            <option value="Sports court">Sports court</option>
+                                        <select id="edit-facility-type" name="jenis_fasilitas" <?= $kunci ?>>
+                                            <option value="lapangan" <?= $form['jenis_fasilitas'] == 'lapangan' ? 'selected' : '' ?>>Sports court (auto approved)</option>
+                                            <option value="auditorium" <?= $form['jenis_fasilitas'] == 'auditorium' ? 'selected' : '' ?>>Auditorium (needs approval)</option>
                                         </select>
                                         <img src="../images/chevron-down-gray-icon.svg" alt="" class="select-chevron">
                                     </div>
@@ -330,7 +355,25 @@
                                         <label for="edit-facility-location">Location *</label>
                                     </div>
                                     <div class="input-wrapper">
-                                        <input type="text" id="edit-facility-location" value="Main Building · Level 2" required>
+                                        <input type="text" id="edit-facility-location" name="lokasi" maxlength="200" value="<?= htmlspecialchars($form['lokasi']) ?>" required <?= $kunci ?>>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="label-wrapper">
+                                        <label for="edit-facility-capacity">Capacity (people)</label>
+                                    </div>
+                                    <div class="input-wrapper">
+                                        <input type="number" id="edit-facility-capacity" name="kapasitas" min="1" value="<?= htmlspecialchars((string) $form['kapasitas']) ?>" <?= $kunci ?>>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="label-wrapper">
+                                        <label for="edit-facility-description">Description</label>
+                                    </div>
+                                    <div class="input-wrapper">
+                                        <input type="text" id="edit-facility-description" name="deskripsi" value="<?= htmlspecialchars((string) $form['deskripsi']) ?>" <?= $kunci ?>>
                                     </div>
                                 </div>
 
@@ -339,46 +382,36 @@
                                         <label for="edit-facility-status">Operational status *</label>
                                     </div>
                                     <div class="input-wrapper select-wrapper">
-                                        <select id="edit-facility-status">
-                                            <option value="active" selected>Active</option>
-                                            <option value="maintenance">Maintenance</option>
-                                            <option value="inactive">Inactive</option>
+                                        <select id="edit-facility-status" name="status_operasional" <?= $kunci ?>>
+                                            <?php foreach ($label as $nilai => $teks) { ?>
+                                                <option value="<?= $nilai ?>" <?= $form['status_operasional'] == $nilai ? 'selected' : '' ?>><?= $teks ?></option>
+                                            <?php } ?>
                                         </select>
                                         <img src="../images/chevron-down-gray-icon.svg" alt="" class="select-chevron">
                                     </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <div class="label-wrapper">
-                                        <label>Admin approval required</label>
-                                    </div>
-                                    <div class="approval-rule-box">
-                                        <img src="../images/lock-blue-icon.svg" alt="">
-                                        <span id="edit-approval-label">Yes &middot; Admin BM review</span>
-                                    </div>
-                                    <span class="field-hint">
-                                        All campus facilities require Admin BM approval before a booking slot is confirmed.
-                                    </span>
-                                </div>
-
                                 <div class="editor-actions">
-                                    <button type="button" id="btn-discard-facility" class="action-button action-button-booking action-button-outline">
-                                        Discard
-                                    </button>
-                                    <button type="submit" class="action-button action-button-booking action-button-full">
-                                        Save changes
-                                    </button>
+                                    <a href="facilities-admin.php" class="action-button action-button-booking action-button-outline">
+                                        <?= $mode == 'lihat' ? 'Close' : 'Discard' ?>
+                                    </a>
+                                    <?php if ($mode != 'lihat') { ?>
+                                        <button type="submit" class="action-button action-button-booking action-button-full">
+                                            Save changes
+                                        </button>
+                                    <?php } ?>
                                 </div>
 
-                                <div id="facility-save-toast" class="alert alert-success">
-                                    <img src="../images/check-circle-green-icon.svg" alt="" class="alert-icon">
-                                    <div class="alert-body">
-                                        <strong id="save-toast-title" class="alert-title">Response example &middot; changes saved</strong>
-                                        <p id="save-toast-text" class="alert-text">Facility information has been updated successfully.</p>
+                                <?php if ($pesan != '') { ?>
+                                    <div class="alert <?= $berhasil ? 'alert-success' : 'alert-warning' ?>">
+                                        <img src="../images/<?= $berhasil ? 'check-circle-green-icon.svg' : 'info-amber-icon.svg' ?>" alt="" class="alert-icon">
+                                        <div class="alert-body">
+                                            <p class="alert-text"><?= $pesan ?></p>
+                                        </div>
                                     </div>
-                                </div>
+                                <?php } ?>
                             </form>
-                        </aside>
+</aside>
                     </section>
                 </main>
 

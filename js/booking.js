@@ -1,56 +1,11 @@
 // ==========================================
 // FITUR: Form Booking, Jadwal Terbooking & Kalender Interaktif
-// LOKASI HTML: user_pages/booking-user.html & booking-result-user.html
+// LOKASI HTML: user_pages/booking-user.php & booking-result-user.php
 // ==========================================
-const FACILITY_META = {
-    'outdoor-court': {
-        name: 'Outdoor Multipurpose Court',
-        hint: 'Active \u00B7 Outdoor Sports Area \u00B7 Admin BM approval required',
-        subhead: 'Outdoor Multipurpose Court \u00B7 operating hours 08:00\u201320:00'
-    },
-    'auditorium-1': {
-        name: 'Auditorium 1',
-        hint: 'Active \u00B7 Main Building \u00B7 Level 2 \u00B7 Admin BM approval required',
-        subhead: 'Auditorium 1 \u00B7 operating hours 08:00\u201320:00'
-    },
-    'auditorium-2': {
-        name: 'Auditorium 2',
-        hint: 'Active \u00B7 Main Building \u00B7 Level 3 \u00B7 Admin BM approval required',
-        subhead: 'Auditorium 2 \u00B7 operating hours 08:00\u201320:00'
-    }
-};
-
-// Jadwal yang sudah dibooking per fasilitas & tanggal
-const BOOKED_SCHEDULES = {
-    'outdoor-court': {
-        '2026-10-21': [
-            { start: '09:00', end: '10:00', id: 'PB-261019-008', title: 'Morning conditioning session', status: 'approved' }
-        ],
-        '2026-10-22': [
-            { start: '17:00', end: '18:00', id: 'PB-261020-011', title: 'Friendly team practice', status: 'approved' }
-        ],
-        '2026-10-30': [
-            { start: '10:00', end: '12:00', id: 'PB-261020-012', title: 'Interfaculty team practice', status: 'approved' },
-            { start: '12:00', end: '15:00', id: 'PB-261020-016', title: 'Campus sports club session', status: 'approved' }
-        ]
-    },
-    'auditorium-1': {
-        '2026-10-24': [
-            { start: '13:00', end: '16:00', id: 'PB-261021-014', title: 'Student leadership seminar', status: 'pending' }
-        ],
-        '2026-10-30': [
-            { start: '09:00', end: '12:00', id: 'PB-261020-019', title: 'Faculty guest lecture', status: 'approved' }
-        ]
-    },
-    'auditorium-2': {
-        '2026-10-27': [
-            { start: '09:00', end: '11:00', id: 'PB-261021-013', title: 'Design society assembly', status: 'pending' }
-        ]
-    }
-};
+// FACILITY_META dan BOOKED_SCHEDULES diisi dari database oleh booking-user.php
 
 function parseIsoDate(isoStr) {
-    const parts = (isoStr || '2026-10-30').split('-').map(Number);
+    const parts = (isoStr || toIsoDate(new Date())).split('-').map(Number);
     return new Date(parts[0], parts[1] - 1, parts[2]);
 }
 
@@ -117,13 +72,6 @@ function initBookingForm() {
     const bookedCountPill = document.getElementById('booked-count-pill');
     const bookedSlotsList = document.getElementById('booked-slots-list');
     const openNoteEl = document.getElementById('availability-open-note');
-
-    // Pre-select facility if passed via ?facility=...
-    const params = new URLSearchParams(window.location.search);
-    const requestedFacility = params.get('facility');
-    if (requestedFacility && FACILITY_META[requestedFacility]) {
-        facilitySelect.value = requestedFacility;
-    }
 
     let currentViewMonth = parseIsoDate(dateInput.value);
     currentViewMonth = new Date(currentViewMonth.getFullYear(), currentViewMonth.getMonth(), 1);
@@ -232,7 +180,7 @@ function initBookingForm() {
             row.innerHTML = `
                 <div class="booked-slot-info">
                     <span class="booked-slot-time">Booked &middot; ${item.start} &ndash; ${item.end}</span>
-                    <span class="booked-slot-meta">${item.title} &middot; ${item.id}</span>
+                    <span class="booked-slot-meta">${item.id}</span>
                 </div>
                 <span class="${badgeClass}">${badgeLabel}</span>
             `;
@@ -246,7 +194,7 @@ function initBookingForm() {
     }
 
     function syncHeaderAndMeta() {
-        const meta = FACILITY_META[facilitySelect.value] || FACILITY_META['outdoor-court'];
+        const meta = FACILITY_META[facilitySelect.value] || { hint: 'No active facility', subhead: '' };
         if (facilityHint) facilityHint.textContent = meta.hint;
         if (availabilitySubheading) availabilitySubheading.textContent = meta.subhead;
 
@@ -272,7 +220,13 @@ function initBookingForm() {
         let titleMsg = '';
         let bodyMsg = '';
 
-        if (endHour <= startHour) {
+        const startAt = new Date(`${dateInput.value}T${startSelect.value}:00+07:00`);
+
+        if (startAt <= new Date()) {
+            isValid = false;
+            titleMsg = 'This time has already passed';
+            bodyMsg = 'Choose a later date or start time.';
+        } else if (endHour <= startHour) {
             isValid = false;
             titleMsg = 'Invalid time range selected';
             bodyMsg = 'End time must be after start time within 08:00\u201320:00 operating hours.';
@@ -348,7 +302,7 @@ function initBookingForm() {
 
     facilitySelect.addEventListener('change', refreshAll);
     dateInput.addEventListener('change', () => {
-        if (!dateInput.value) dateInput.value = '2026-10-30';
+        if (!dateInput.value) dateInput.value = dateInput.min;
         setCalendarOpen(false);
         refreshAll();
     });
@@ -357,58 +311,12 @@ function initBookingForm() {
     purposeInput.addEventListener('input', validateBookingState);
 
     form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        if (!validateBookingState()) return;
-
-        const meta = FACILITY_META[facilitySelect.value] || FACILITY_META['outdoor-court'];
-        const labels = formatDateDisplay(parseIsoDate(dateInput.value));
-        const hours = parseHour(endSelect.value) - parseHour(startSelect.value);
-
-        const payload = {
-            facilitySlug: facilitySelect.value,
-            facilityName: meta.name,
-            dateFull: labels.full,
-            timeRange: `${startSelect.value}\u2013${endSelect.value}`,
-            durationLabel: hours === 1 ? '1 hour' : `${hours} hours`,
-            purpose: purposeInput.value.trim()
-        };
-
-        try {
-            sessionStorage.setItem('pcbsLastBooking', JSON.stringify(payload));
-        } catch (e) {
-            // Fallback to default values
-        }
-
-        window.location.href = 'booking-result-user.html';
+        if (!validateBookingState()) event.preventDefault();
     });
 
     refreshAll();
 }
 
-function initBookingResult() {
-    const singleCard = document.getElementById('outcome-card-single');
-    if (!singleCard) return;
-
-    try {
-        const raw = sessionStorage.getItem('pcbsLastBooking');
-        if (!raw) return;
-        const booking = JSON.parse(raw);
-
-        const titleEl = document.getElementById('result-facility-name');
-        const dateEl = document.getElementById('result-date-text');
-        const timeEl = document.getElementById('result-time-text');
-        const purposeEl = document.getElementById('result-purpose-text');
-
-        if (titleEl && booking.facilityName) titleEl.textContent = booking.facilityName;
-        if (dateEl && booking.dateFull) dateEl.textContent = booking.dateFull;
-        if (timeEl && booking.timeRange) timeEl.textContent = `${booking.timeRange} \u00B7 ${booking.durationLabel}`;
-        if (purposeEl && booking.purpose) purposeEl.textContent = booking.purpose;
-    } catch (e) {
-        // Keep static reference defaults
-    }
-}
-
 document.addEventListener('DOMContentLoaded', () => {
     initBookingForm();
-    initBookingResult();
 });

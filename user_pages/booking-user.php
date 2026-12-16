@@ -1,3 +1,53 @@
+<?php
+$role_halaman = 'mahasiswa';
+require '../auth/cek_login.php';
+require '../config/koneksi.php';
+date_default_timezone_set('Asia/Jakarta');
+
+// Fasilitas yang boleh dipilih hanya yang Aktif
+$daftar = [];
+$info = [];   // dikirim ke JavaScript
+$hasil = mysqli_query($koneksi, "SELECT * FROM facilities WHERE status_operasional = 'Aktif' ORDER BY nama_fasilitas");
+while ($f = mysqli_fetch_assoc($hasil)) {
+    $daftar[] = $f;
+    $aturan = $f['butuh_approval'] == 1 ? 'Admin BM approval required' : 'Approved automatically';
+    $info[$f['facility_id']] = [
+        'hint'    => 'Active · ' . $f['lokasi'] . ' · ' . $aturan,
+        'subhead' => $f['nama_fasilitas'] . ' · operating hours 08:00–20:00'
+    ];
+}
+
+// Jadwal yang sudah terisi mulai hari ini.
+// Nama peminjam dan keperluan orang lain sengaja TIDAK diambil (privasi).
+$jadwal = [];
+$hasil = mysqli_query($koneksi, "SELECT booking_id, facility_id, tanggal_pinjam, jam_mulai, jam_selesai, status
+                                 FROM bookings
+                                 WHERE status IN ('Pending', 'Approved') AND tanggal_pinjam >= CURDATE()
+                                 ORDER BY tanggal_pinjam, jam_mulai");
+while ($b = mysqli_fetch_assoc($hasil)) {
+    $jadwal[$b['facility_id']][$b['tanggal_pinjam']][] = [
+        'start'  => substr($b['jam_mulai'], 0, 5),
+        'end'    => substr($b['jam_selesai'], 0, 5),
+        'id'     => 'PB-' . str_pad($b['booking_id'], 3, '0', STR_PAD_LEFT),
+        'status' => strtolower($b['status'])
+    ];
+}
+
+$dipilih  = (int) ($_GET['facility_id'] ?? 0);   // dari tombol "Check availability"
+$hari_ini = date('Y-m-d');
+$besok    = date('Y-m-d', strtotime('+1 day'));
+
+$daftar_pesan = [
+    'tidak_lengkap' => 'Keperluan booking wajib diisi.',
+    'tanggal_salah' => 'Tanggal tidak valid.',
+    'jam_salah'     => 'Jam selesai harus setelah jam mulai, antara 08:00 dan 20:00.',
+    'sudah_lewat'   => 'Waktu yang dipilih sudah lewat.',
+    'tidak_aktif'   => 'Fasilitas tidak tersedia untuk dibooking.',
+    'bentrok'       => 'Jadwal bentrok dengan booking lain. Silakan pilih jam lain.',
+    'gagal'         => 'Booking gagal disimpan.'
+];
+$pesan = $daftar_pesan[(string) filter_input(INPUT_GET, 'pesan')] ?? '';
+?>
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -7,6 +57,10 @@
         <link rel="stylesheet" href="../styles/main.css">
         <script src="../js/script.js" defer></script>
         <script src="../js/booking.js" defer></script>
+        <script>
+            const FACILITY_META = <?= json_encode((object) $info, JSON_HEX_TAG) ?>;
+            const BOOKED_SCHEDULES = <?= json_encode((object) $jadwal, JSON_HEX_TAG) ?>;
+        </script>
     </head>
     <body data-role="student">
         <div class="app-container">
@@ -27,28 +81,28 @@
                     <span class="nav-section-title">STUDENT WORKSPACE</span>
                     <ul class="side-link">
                         <li>
-                            <a href="dashboard-user.html">
+                            <a href="dashboard-user.php">
                                 <img src="../images/dashboard-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/dashboard-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Dashboard</span>
                             </a>
                         </li>
                         <li>
-                            <a href="facilities-user.html">
+                            <a href="facilities-user.php">
                                 <img src="../images/browse-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/browse-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Browse facilities</span>
                             </a>
                         </li>
                         <li class="side-active">
-                            <a href="booking-user.html">
+                            <a href="booking-user.php">
                                 <img src="../images/booking-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/booking-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">New booking</span>
                             </a>
                         </li>
                         <li>
-                            <a href="history-user.html">
+                            <a href="history-user.php">
                                 <img src="../images/history-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/history-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">My booking history</span>
@@ -62,15 +116,15 @@
                     <span class="nav-section-title">Your space to play &amp; gather</span>
                     <p class="card-text">
                         Submit your booking request online.<br>
-                        All facility bookings are reviewed by Admin BM.
+                        Only auditorium bookings need Admin BM review.
                     </p>
                 </div>
 
                 <div class="side-card side-logout">
-                    <a href="facilities-user.html">
+                    <a href="facilities-user.php">
                         <span class="side-link-title">Booking guide</span>
                     </a>
-                    <a href="../index.html">
+                    <a href="../auth/logout.php">
                         <img src="../images/logout-icon.svg" class="icon icon-default" alt="logout">
                         <span class="side-link-title">Sign out</span>
                     </a>
@@ -83,7 +137,7 @@
                         <ul class="breadcrump">
                             <li>PCBS</li>
                             <li>&rsaquo;</li>
-                            <li><a href="booking-user.html">New booking</a></li>
+                            <li><a href="booking-user.php">New booking</a></li>
                         </ul>
                     </div>
                     <div class="topbar-content topbar-right">
@@ -96,11 +150,11 @@
                                 <img src="../images/user-icon.svg" alt="user-icon">
                             </div>
                             <div class="topbar-user-name">
-                                <span id="nama-user">Nicholas Wijaya</span>
+                                <span id="nama-user"><?= htmlspecialchars($_SESSION['nama_lengkap']) ?></span>
                                 <div class="topbar-user-role">
                                     <span id="role-user">Student</span>
                                     <span>&bull;</span>
-                                    <span id="nim-user">2024010123</span>
+                                    <span id="nim-user"><?= htmlspecialchars($_SESSION['nim_nik']) ?></span>
                                 </div>
                             </div>
                         </div>
@@ -146,17 +200,26 @@
                                 <p>Select your facility, booking date and preferred time range.</p>
                             </div>
 
-                            <form id="booking-form" class="booking-form-fields">
+                            <?php if ($pesan != '') { ?>
+                                <div class="alert alert-danger">
+                                    <img src="../images/alert-circle-red-icon.svg" alt="" class="alert-icon">
+                                    <div class="alert-body">
+                                        <strong class="alert-title"><?= $pesan ?></strong>
+                                    </div>
+                                </div>
+                            <?php } ?>
+
+                            <form id="booking-form" class="booking-form-fields" action="../proses/booking_simpan.php" method="post">
                                 <div class="form-group">
                                     <div class="label-wrapper">
                                         <label for="booking-facility">Facility *</label>
                                     </div>
                                     <div class="input-wrapper select-wrapper">
-                                        <select id="booking-facility" required>
-                                            <option value="outdoor-court" selected>Outdoor Multipurpose Court</option>
-                                            <option value="auditorium-1">Auditorium 1</option>
-                                            <option value="auditorium-2">Auditorium 2</option>
-                                        </select>
+                                        <select id="booking-facility" name="facility_id" required>
+                                            <?php foreach ($daftar as $f) { ?>
+                                                <option value="<?= $f['facility_id'] ?>" <?= $f['facility_id'] == $dipilih ? 'selected' : '' ?>><?= htmlspecialchars($f['nama_fasilitas']) ?></option>
+                                            <?php } ?>
+</select>
                                         <img src="../images/chevron-down-gray-icon.svg" alt="" class="select-chevron">
                                     </div>
                                     <span id="facility-meta-hint" class="field-hint">
@@ -169,7 +232,7 @@
                                         <label for="booking-date">Booking date *</label>
                                     </div>
                                     <div class="input-wrapper">
-                                        <input type="date" id="booking-date" value="2026-10-30" required>
+                                        <input type="date" id="booking-date" name="tanggal_pinjam" value="<?= $besok ?>" min="<?= $hari_ini ?>" required>
                                     </div>
                                 </div>
 
@@ -179,7 +242,7 @@
                                             <label for="booking-start-time">Start time *</label>
                                         </div>
                                         <div class="input-wrapper select-wrapper">
-                                            <select id="booking-start-time" required>
+                                            <select id="booking-start-time" name="jam_mulai" required>
                                                 <option value="08:00">08:00</option>
                                                 <option value="09:00">09:00</option>
                                                 <option value="10:00">10:00</option>
@@ -202,7 +265,7 @@
                                             <label for="booking-end-time">End time *</label>
                                         </div>
                                         <div class="input-wrapper select-wrapper">
-                                            <select id="booking-end-time" required>
+                                            <select id="booking-end-time" name="jam_selesai" required>
                                                 <option value="09:00">09:00</option>
                                                 <option value="10:00">10:00</option>
                                                 <option value="11:00">11:00</option>
@@ -226,7 +289,7 @@
                                         <label for="booking-purpose">Purpose of booking *</label>
                                     </div>
                                     <div class="input-wrapper textarea-wrapper">
-                                        <textarea id="booking-purpose" placeholder="Describe your activity..." required>Basketball &amp; futsal club practice</textarea>
+                                        <textarea id="booking-purpose" name="keperluan" maxlength="500" placeholder="Describe your activity..." required></textarea>
                                     </div>
                                     <span class="field-hint">Tell BM how you plan to use the facility.</span>
                                 </div>
@@ -244,7 +307,7 @@
                                 </div>
 
                                 <div class="booking-form-actions">
-                                    <a href="facilities-user.html" class="action-button action-button-booking action-button-outline">
+                                    <a href="facilities-user.php" class="action-button action-button-booking action-button-outline">
                                         Back to facilities
                                     </a>
                                     <button type="submit" id="booking-submit-btn" class="action-button action-button-booking action-button-full">
@@ -254,7 +317,7 @@
                                 </div>
 
                                 <p class="booking-footnote">
-                                    All facility booking requests are submitted as Pending and require Admin BM approval.
+                                    Auditorium requests wait for Admin BM approval; sports courts are approved automatically.
                                 </p>
                             </form>
                         </div>

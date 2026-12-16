@@ -1,3 +1,60 @@
+<?php
+$role_halaman = 'mahasiswa';
+require '../auth/cek_login.php';
+require '../config/koneksi.php';
+
+// Hanya booking MILIK user yang sedang login, yang terbaru di atas
+$query = "SELECT b.*, f.nama_fasilitas, f.lokasi, f.butuh_approval, a.nama_lengkap AS nama_admin
+          FROM bookings b
+          JOIN facilities f ON f.facility_id = b.facility_id
+          LEFT JOIN users a ON a.user_id = b.diputuskan_oleh
+          WHERE b.user_id = ?
+          ORDER BY b.booking_id DESC";
+$stmt = mysqli_prepare($koneksi, $query);
+mysqli_stmt_bind_param($stmt, "i", $_SESSION['user_id']);
+mysqli_stmt_execute($stmt);
+$hasil = mysqli_stmt_get_result($stmt);
+
+$daftar  = [];
+$detail  = [];   // dikirim ke JavaScript untuk modal Details
+$tanggal = [];   // pilihan filter tanggal
+$jumlah  = ['Approved' => 0, 'Pending' => 0, 'Rejected' => 0, 'Cancelled' => 0];
+
+while ($b = mysqli_fetch_assoc($hasil)) {
+    $b['kode']      = 'PB-' . str_pad($b['booking_id'], 3, '0', STR_PAD_LEFT);
+    $b['tgl_tampil'] = date('j M Y', strtotime($b['tanggal_pinjam']));
+    $b['jam_tampil'] = substr($b['jam_mulai'], 0, 5) . '–' . substr($b['jam_selesai'], 0, 5);
+
+    if ($b['status'] == 'Pending') {
+        $pemeriksa = 'Awaiting Admin BM review';
+    } elseif ($b['status'] == 'Cancelled') {
+        $pemeriksa = 'Cancelled by student';
+    } elseif ($b['nama_admin']) {
+        $pemeriksa = $b['nama_admin'] . ' · Admin BM';
+    } else {
+        $pemeriksa = 'Approved automatically';
+    }
+
+    $detail[$b['kode']] = [
+        'bookingId' => $b['booking_id'],
+        'facility'  => $b['nama_fasilitas'],
+        'location'  => $b['lokasi'],
+        'date'      => date('l, j M Y', strtotime($b['tanggal_pinjam'])),
+        'time'      => $b['jam_tampil'] . ' WIB',
+        'submitted' => date('j M Y, H:i', strtotime($b['created_at'])),
+        'reviewer'  => $pemeriksa,
+        'purpose'   => $b['keperluan'],
+        'note'      => (string) $b['catatan_admin']
+    ];
+
+    $tanggal[$b['tanggal_pinjam']] = $b['tgl_tampil'];
+    $jumlah[$b['status']]++;
+    $daftar[] = $b;
+}
+krsort($tanggal);
+
+$kode_pesan = (string) filter_input(INPUT_GET, 'pesan');
+?>
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -6,6 +63,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="../styles/main.css">
         <script src="../js/script.js" defer></script>
+        <script>
+            const HISTORY_DETAILS = <?= json_encode((object) $detail, JSON_HEX_TAG) ?>;
+        </script>
         <script src="../js/history.js" defer></script>
     </head>
     <body data-role="student">
@@ -27,28 +87,28 @@
                     <span class="nav-section-title">STUDENT WORKSPACE</span>
                     <ul class="side-link">
                         <li>
-                            <a href="dashboard-user.html">
+                            <a href="dashboard-user.php">
                                 <img src="../images/dashboard-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/dashboard-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Dashboard</span>
                             </a>
                         </li>
                         <li>
-                            <a href="facilities-user.html">
+                            <a href="facilities-user.php">
                                 <img src="../images/browse-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/browse-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Browse facilities</span>
                             </a>
                         </li>
                         <li>
-                            <a href="booking-user.html">
+                            <a href="booking-user.php">
                                 <img src="../images/booking-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/booking-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">New booking</span>
                             </a>
                         </li>
                         <li class="side-active">
-                            <a href="history-user.html">
+                            <a href="history-user.php">
                                 <img src="../images/history-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/history-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">My booking history</span>
@@ -62,15 +122,15 @@
                     <span class="nav-section-title">Your space to play &amp; gather</span>
                     <p class="card-text">
                         Submit your booking request online.<br>
-                        All facility bookings are reviewed by Admin BM.
+                        Only auditorium bookings need Admin BM review.
                     </p>
                 </div>
 
                 <div class="side-card side-logout">
-                    <a href="facilities-user.html">
+                    <a href="facilities-user.php">
                         <span class="side-link-title">Booking guide</span>
                     </a>
-                    <a href="../index.html">
+                    <a href="../auth/logout.php">
                         <img src="../images/logout-icon.svg" class="icon icon-default" alt="logout">
                         <span class="side-link-title">Sign out</span>
                     </a>
@@ -83,7 +143,7 @@
                         <ul class="breadcrump">
                             <li>PCBS</li>
                             <li>&rsaquo;</li>
-                            <li><a href="history-user.html">My booking history</a></li>
+                            <li><a href="history-user.php">My booking history</a></li>
                         </ul>
                     </div>
                     <div class="topbar-content topbar-right">
@@ -96,11 +156,11 @@
                                 <img src="../images/user-icon.svg" alt="user-icon">
                             </div>
                             <div class="topbar-user-name">
-                                <span id="nama-user">Nicholas Wijaya</span>
+                                <span id="nama-user"><?= htmlspecialchars($_SESSION['nama_lengkap']) ?></span>
                                 <div class="topbar-user-role">
                                     <span id="role-user">Student</span>
                                     <span>&bull;</span>
-                                    <span id="nim-user">2024010123</span>
+                                    <span id="nim-user"><?= htmlspecialchars($_SESSION['nim_nik']) ?></span>
                                 </div>
                             </div>
                         </div>
@@ -120,7 +180,7 @@
                                 </div>
                             </div>
                             <div class="dashboard-action">
-                                <a href="booking-user.html" class="action-button action-button-booking">
+                                <a href="booking-user.php" class="action-button action-button-booking">
                                     <img src="../images/plus-white-icon.svg" alt="">
                                     New booking
                                 </a>
@@ -129,35 +189,41 @@
                     </section>
 
                     <!-- 2. CANCELLATION CONFIRMATION BANNER -->
-                    <div id="history-cancel-banner" class="alert alert-success history-banner">
-                        <img src="../images/check-circle-green-icon.svg" alt="" class="alert-icon">
-                        <div class="alert-body">
-                            <strong id="cancel-banner-title" class="alert-title">
-                                Cancellation recorded &middot; PB-261018-004
-                            </strong>
-                            <p id="cancel-banner-text" class="alert-text">
-                                Your Pending Auditorium 2 request for 25 Oct, 15:00&ndash;16:00 was cancelled. It is now Cancelled and the time has been released.
-                            </p>
+                    <?php if ($kode_pesan == 'dibatalkan') { ?>
+                        <div class="alert alert-success history-banner">
+                            <img src="../images/check-circle-green-icon.svg" alt="" class="alert-icon">
+                            <div class="alert-body">
+                                <strong class="alert-title">Cancellation recorded</strong>
+                                <p class="alert-text">Your request is now Cancelled and the time has been released.</p>
+                            </div>
                         </div>
-                    </div>
+                    <?php } elseif ($kode_pesan == 'gagal') { ?>
+                        <div class="alert alert-danger history-banner">
+                            <img src="../images/alert-circle-red-icon.svg" alt="" class="alert-icon">
+                            <div class="alert-body">
+                                <strong class="alert-title">Cancellation failed</strong>
+                                <p class="alert-text">Only your own Pending requests can be cancelled.</p>
+                            </div>
+                        </div>
+                    <?php } ?>
 
-                    <!-- 3. MAIN BOOKING HISTORY CARD -->
+<!-- 3. MAIN BOOKING HISTORY CARD -->
                     <section class="card card-history">
                         <div class="status-tabs">
                             <button type="button" class="status-tab active" data-filter="all">
-                                All bookings <span id="count-all">6</span>
+                                All bookings <span id="count-all"><?= count($daftar) ?></span>
                             </button>
                             <button type="button" class="status-tab" data-filter="approved">
-                                Approved <span id="count-approved">3</span>
+                                Approved <span id="count-approved"><?= $jumlah['Approved'] ?></span>
                             </button>
                             <button type="button" class="status-tab" data-filter="pending">
-                                Pending <span id="count-pending">1</span>
+                                Pending <span id="count-pending"><?= $jumlah['Pending'] ?></span>
                             </button>
                             <button type="button" class="status-tab" data-filter="rejected">
-                                Rejected <span id="count-rejected">1</span>
+                                Rejected <span id="count-rejected"><?= $jumlah['Rejected'] ?></span>
                             </button>
                             <button type="button" class="status-tab" data-filter="cancelled">
-                                Cancelled <span id="count-cancelled">1</span>
+                                Cancelled <span id="count-cancelled"><?= $jumlah['Cancelled'] ?></span>
                             </button>
                         </div>
 
@@ -178,13 +244,10 @@
                                 <div class="input-wrapper select-wrapper">
                                     <select id="history-date-filter">
                                         <option value="all">All dates</option>
-                                        <option value="30 Oct 2026">30 Oct 2026</option>
-                                        <option value="26 Oct 2026">26 Oct 2026</option>
-                                        <option value="25 Oct 2026">25 Oct 2026</option>
-                                        <option value="24 Oct 2026">24 Oct 2026</option>
-                                        <option value="22 Oct 2026">22 Oct 2026</option>
-                                        <option value="21 Oct 2026">21 Oct 2026</option>
-                                    </select>
+                                        <?php foreach ($tanggal as $teks) { ?>
+                                            <option value="<?= $teks ?>"><?= $teks ?></option>
+                                        <?php } ?>
+</select>
                                     <img src="../images/chevron-down-gray-icon.svg" alt="" class="select-chevron">
                                 </div>
                             </div>
@@ -211,161 +274,48 @@
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    <?php foreach ($daftar as $b) { ?>
                                     <tr
-                                        data-id="PB-261021-015"
-                                        data-status="approved"
-                                        data-date="30 Oct 2026"
-                                        data-search="Outdoor Multipurpose Court PB-261021-015 Basketball & futsal club practice"
+                                        data-id="<?= $b['kode'] ?>"
+                                        data-status="<?= strtolower($b['status']) ?>"
+                                        data-date="<?= $b['tgl_tampil'] ?>"
+                                        data-search="<?= htmlspecialchars($b['nama_fasilitas'] . ' ' . $b['kode'] . ' ' . $b['keperluan']) ?>"
                                     >
                                         <td>
-                                            <span class="cell-primary">Outdoor Multipurpose Court</span>
-                                            <span class="cell-secondary">PB-261021-015</span>
+                                            <span class="cell-primary"><?= htmlspecialchars($b['nama_fasilitas']) ?></span>
+                                            <span class="cell-secondary"><?= $b['kode'] ?></span>
                                         </td>
-                                        <td>30 Oct 2026</td>
-                                        <td>16:00&ndash;18:00</td>
-                                        <td>Basketball &amp; futsal club practice</td>
-                                        <td><span class="badge badge-approved">Approved</span></td>
+                                        <td><?= $b['tgl_tampil'] ?></td>
+                                        <td><?= $b['jam_tampil'] ?></td>
+                                        <td><?= htmlspecialchars($b['keperluan']) ?></td>
+                                        <td><span class="badge badge-<?= strtolower($b['status']) ?>"><?= $b['status'] ?></span></td>
                                         <td>
                                             <div class="history-row-actions">
                                                 <button type="button" class="action-button action-button-outline btn-view-detail">
                                                     Details
                                                 </button>
+                                                <?php if ($b['status'] == 'Pending') { ?>
+                                                    <form action="../proses/booking_batal.php" method="post" onsubmit="return confirm('Batalkan pengajuan ini?');">
+                                                        <input type="hidden" name="booking_id" value="<?= $b['booking_id'] ?>">
+                                                        <button type="submit" class="action-button action-button-outline btn-cancel-booking">
+                                                            Cancel
+                                                        </button>
+                                                    </form>
+                                                <?php } ?>
                                             </div>
                                         </td>
                                     </tr>
-
-                                    <tr
-                                        data-id="PB-261021-014"
-                                        data-status="pending"
-                                        data-date="24 Oct 2026"
-                                        data-schedule="24 Oct, 13:00&ndash;16:00"
-                                        data-search="Auditorium 1 PB-261021-014 Student leadership seminar"
-                                    >
-                                        <td>
-                                            <span class="cell-primary">Auditorium 1</span>
-                                            <span class="cell-secondary">PB-261021-014</span>
-                                        </td>
-                                        <td>24 Oct 2026</td>
-                                        <td>13:00&ndash;16:00</td>
-                                        <td>Student leadership seminar</td>
-                                        <td><span class="badge badge-pending">Pending</span></td>
-                                        <td>
-                                            <div class="history-row-actions">
-                                                <button type="button" class="action-button action-button-outline btn-view-detail">
-                                                    Details
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    class="action-button action-button-outline btn-cancel-booking"
-                                                >
-                                                    Cancel
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-
-                                    <tr
-                                        data-id="PB-261020-011"
-                                        data-status="approved"
-                                        data-date="22 Oct 2026"
-                                        data-search="Outdoor Multipurpose Court PB-261020-011 Friendly team practice"
-                                    >
-                                        <td>
-                                            <span class="cell-primary">Outdoor Multipurpose Court</span>
-                                            <span class="cell-secondary">PB-261020-011</span>
-                                        </td>
-                                        <td>22 Oct 2026</td>
-                                        <td>17:00&ndash;18:00</td>
-                                        <td>Friendly team practice</td>
-                                        <td><span class="badge badge-approved">Approved</span></td>
-                                        <td>
-                                            <div class="history-row-actions">
-                                                <button type="button" class="action-button action-button-outline btn-view-detail">
-                                                    Details
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-
-                                    <tr
-                                        data-id="PB-261019-008"
-                                        data-status="approved"
-                                        data-date="21 Oct 2026"
-                                        data-search="Outdoor Multipurpose Court PB-261019-008 Morning conditioning session"
-                                    >
-                                        <td>
-                                            <span class="cell-primary">Outdoor Multipurpose Court</span>
-                                            <span class="cell-secondary">PB-261019-008</span>
-                                        </td>
-                                        <td>21 Oct 2026</td>
-                                        <td>09:00&ndash;10:00</td>
-                                        <td>Morning conditioning session</td>
-                                        <td><span class="badge badge-approved">Approved</span></td>
-                                        <td>
-                                            <div class="history-row-actions">
-                                                <button type="button" class="action-button action-button-outline btn-view-detail">
-                                                    Details
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-
-                                    <tr
-                                        data-id="PB-261019-006"
-                                        data-status="rejected"
-                                        data-date="26 Oct 2026"
-                                        data-search="Auditorium 2 PB-261019-006 Student creative forum"
-                                    >
-                                        <td>
-                                            <span class="cell-primary">Auditorium 2</span>
-                                            <span class="cell-secondary">PB-261019-006</span>
-                                        </td>
-                                        <td>26 Oct 2026</td>
-                                        <td>10:00&ndash;12:00</td>
-                                        <td>Student creative forum</td>
-                                        <td><span class="badge badge-rejected">Rejected</span></td>
-                                        <td>
-                                            <div class="history-row-actions">
-                                                <button type="button" class="action-button action-button-outline btn-view-detail">
-                                                    Details
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-
-                                    <tr
-                                        data-id="PB-261018-004"
-                                        data-status="cancelled"
-                                        data-date="25 Oct 2026"
-                                        data-search="Auditorium 2 PB-261018-004 Student club orientation"
-                                    >
-                                        <td>
-                                            <span class="cell-primary">Auditorium 2</span>
-                                            <span class="cell-secondary">PB-261018-004</span>
-                                        </td>
-                                        <td>25 Oct 2026</td>
-                                        <td>15:00&ndash;16:00</td>
-                                        <td>Student club orientation</td>
-                                        <td><span class="badge badge-cancelled">Cancelled</span></td>
-                                        <td>
-                                            <div class="history-row-actions">
-                                                <button type="button" class="action-button action-button-outline btn-view-detail">
-                                                    Details
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
+                                    <?php } ?>
+</tbody>
                             </table>
                         </div>
 
+                        <?php if (count($daftar) == 0) { ?>
+                            <p class="history-click-hint">You have no bookings yet.</p>
+                        <?php } ?>
+
                         <div class="table-pagination">
                             <span id="history-record-summary">Showing 1&ndash;6 of 6 records</span>
-                            <div class="pagination-controls">
-                                <button type="button" class="page-btn" disabled>Previous</button>
-                                <button type="button" class="page-btn page-btn-active">1</button>
-                                <button type="button" class="page-btn" disabled>Next</button>
-                            </div>
                         </div>
                     </section>
 
@@ -444,10 +394,13 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" id="modal-cancel-booking-btn" class="action-button action-button-danger" hidden>
-                        Cancel request
-                    </button>
-                    <button type="button" id="modal-footer-close-btn" class="action-button action-button-outline">
+                    <form action="../proses/booking_batal.php" method="post" onsubmit="return confirm('Batalkan pengajuan ini?');">
+                        <input type="hidden" name="booking_id" id="modal-booking-input">
+                        <button type="submit" id="modal-cancel-booking-btn" class="action-button action-button-danger" hidden>
+                            Cancel request
+                        </button>
+                    </form>
+<button type="button" id="modal-footer-close-btn" class="action-button action-button-outline">
                         Close
                     </button>
                 </div>

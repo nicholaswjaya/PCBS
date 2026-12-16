@@ -1,3 +1,27 @@
+<?php
+$role_halaman = 'mahasiswa';
+require '../auth/cek_login.php';
+require '../config/koneksi.php';
+
+// Ambil booking yang baru dibuat. Syarat user_id: tidak bisa mengintip booking orang lain
+$id = (int) ($_GET['id'] ?? 0);
+$query = "SELECT b.*, f.nama_fasilitas
+          FROM bookings b
+          JOIN facilities f ON f.facility_id = b.facility_id
+          WHERE b.booking_id = ? AND b.user_id = ?";
+$stmt = mysqli_prepare($koneksi, $query);
+mysqli_stmt_bind_param($stmt, "ii", $id, $_SESSION['user_id']);
+mysqli_stmt_execute($stmt);
+$booking = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
+if (!$booking) {
+    header("Location: history-user.php");
+    exit;
+}
+
+$menunggu = ($booking['status'] == 'Pending');
+$durasi = (strtotime($booking['jam_selesai']) - strtotime($booking['jam_mulai'])) / 3600;
+?>
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -27,28 +51,28 @@
                     <span class="nav-section-title">STUDENT WORKSPACE</span>
                     <ul class="side-link">
                         <li>
-                            <a href="dashboard-user.html">
+                            <a href="dashboard-user.php">
                                 <img src="../images/dashboard-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/dashboard-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Dashboard</span>
                             </a>
                         </li>
                         <li>
-                            <a href="facilities-user.html">
+                            <a href="facilities-user.php">
                                 <img src="../images/browse-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/browse-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">Browse facilities</span>
                             </a>
                         </li>
                         <li class="side-active">
-                            <a href="booking-user.html">
+                            <a href="booking-user.php">
                                 <img src="../images/booking-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/booking-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">New booking</span>
                             </a>
                         </li>
                         <li>
-                            <a href="history-user.html">
+                            <a href="history-user.php">
                                 <img src="../images/history-gray-icon.svg" alt="" class="icon icon-default">
                                 <img src="../images/history-white-icon.svg" alt="" class="icon icon-active">
                                 <span class="side-link-title">My booking history</span>
@@ -62,15 +86,15 @@
                     <span class="nav-section-title">Your space to play &amp; gather</span>
                     <p class="card-text">
                         Submit your booking request online.<br>
-                        All facility bookings are reviewed by Admin BM.
+                        Only auditorium bookings need Admin BM review.
                     </p>
                 </div>
 
                 <div class="side-card side-logout">
-                    <a href="facilities-user.html">
+                    <a href="facilities-user.php">
                         <span class="side-link-title">Booking guide</span>
                     </a>
-                    <a href="../index.html">
+                    <a href="../auth/logout.php">
                         <img src="../images/logout-icon.svg" class="icon icon-default" alt="logout">
                         <span class="side-link-title">Sign out</span>
                     </a>
@@ -83,7 +107,7 @@
                         <ul class="breadcrump">
                             <li>PCBS</li>
                             <li>&rsaquo;</li>
-                            <li><a href="booking-user.html">New booking</a></li>
+                            <li><a href="booking-user.php">New booking</a></li>
                         </ul>
                     </div>
                     <div class="topbar-content topbar-right">
@@ -96,11 +120,11 @@
                                 <img src="../images/user-icon.svg" alt="user-icon">
                             </div>
                             <div class="topbar-user-name">
-                                <span id="nama-user">Nicholas Wijaya</span>
+                                <span id="nama-user"><?= htmlspecialchars($_SESSION['nama_lengkap']) ?></span>
                                 <div class="topbar-user-role">
                                     <span id="role-user">Student</span>
                                     <span>&bull;</span>
-                                    <span id="nim-user">2024010123</span>
+                                    <span id="nim-user"><?= htmlspecialchars($_SESSION['nim_nik']) ?></span>
                                 </div>
                             </div>
                         </div>
@@ -116,11 +140,11 @@
                                     <h1>Booking submitted</h1>
                                 </div>
                                 <div class="dashboard-intro-description">
-                                    <p>Your booking request has been received and forwarded to Admin BM for approval.</p>
+                                    <p><?= $menunggu ? 'Your booking request has been received and forwarded to Admin BM for approval.' : 'Your booking has been saved and approved automatically.' ?></p>
                                 </div>
                             </div>
                             <div class="dashboard-action">
-                                <a href="dashboard-user.html" class="action-button action-button-booking action-button-outline">
+                                <a href="dashboard-user.php" class="action-button action-button-booking action-button-outline">
                                     Back to dashboard
                                 </a>
                             </div>
@@ -132,7 +156,7 @@
                         <article id="outcome-card-single" class="card card-outcome">
                             <div class="outcome-top-row">
                                 <span class="outcome-label">SUBMISSION SUMMARY</span>
-                                <span class="badge badge-pending">Pending</span>
+                                <span class="badge badge-<?= strtolower($booking['status']) ?>"><?= $booking['status'] ?></span>
                             </div>
 
                             <div class="outcome-icon-circle outcome-icon-success">
@@ -140,44 +164,44 @@
                             </div>
 
                             <div class="outcome-heading">
-                                <h2>Request received. Review is next.</h2>
+                                <h2><?= $menunggu ? 'Request received. Review is next.' : 'Booking confirmed.' ?></h2>
                                 <p>
-                                    All campus facility bookings require Admin BM approval. Your selected time is held while Pending&mdash;check your booking history for the Admin BM decision.
+                                    <?= $menunggu ? 'Your selected time is held while Pending. Check your booking history for the Admin BM decision.' : 'Your time slot is reserved. You can see it in your booking history.' ?>
                                 </p>
                             </div>
 
                             <div class="outcome-summary-box">
                                 <div class="outcome-id-row">
                                     <span class="outcome-id-label">BOOKING ID</span>
-                                    <span class="outcome-id-value">PB-261021-015</span>
+                                    <span class="outcome-id-value">PB-<?= str_pad($booking['booking_id'], 3, '0', STR_PAD_LEFT) ?></span>
                                 </div>
 
-                                <h3 id="result-facility-name" class="outcome-facility-title">Outdoor Multipurpose Court</h3>
+                                <h3 id="result-facility-name" class="outcome-facility-title"><?= htmlspecialchars($booking['nama_fasilitas']) ?></h3>
 
                                 <div class="outcome-schedule-row">
                                     <img src="../images/stats-bookings-blue-icon.svg" alt="">
                                     <div>
-                                        <span id="result-date-text" class="cell-primary">Friday, 30 October 2026</span>
-                                        <span id="result-time-text" class="cell-secondary">16:00&ndash;18:00 &middot; 2 hours</span>
+                                        <span id="result-date-text" class="cell-primary"><?= date('l, j F Y', strtotime($booking['tanggal_pinjam'])) ?></span>
+                                        <span id="result-time-text" class="cell-secondary"><?= substr($booking['jam_mulai'], 0, 5) ?>&ndash;<?= substr($booking['jam_selesai'], 0, 5) ?> &middot; <?= $durasi ?> hour(s)</span>
                                     </div>
                                 </div>
 
                                 <div class="outcome-purpose-block">
                                     <span class="outcome-id-label">PURPOSE</span>
-                                    <span id="result-purpose-text" class="outcome-purpose-text">Basketball &amp; futsal club practice</span>
+                                    <span id="result-purpose-text" class="outcome-purpose-text"><?= htmlspecialchars($booking['keperluan']) ?></span>
                                 </div>
 
-                                <p class="outcome-requester-note">Requested by Nicholas Wijaya &middot; 21 Oct 2026</p>
+                                <p class="outcome-requester-note">Requested by <?= htmlspecialchars($_SESSION['nama_lengkap']) ?> &middot; <?= date('j M Y', strtotime($booking['created_at'])) ?></p>
                             </div>
 
                             <div class="alert alert-warning">
                                 <img src="../images/info-amber-icon.svg" alt="" class="alert-icon">
                                 <div class="alert-body">
-                                    <strong class="alert-title">Submitted for Admin BM review</strong>
+                                    <strong class="alert-title"><?= $menunggu ? 'Submitted for Admin BM review' : 'Approved automatically' ?></strong>
                                 </div>
                             </div>
 
-                            <a href="history-user.html" class="action-button action-button-booking action-button-full">
+                            <a href="history-user.php" class="action-button action-button-booking action-button-full">
                                 <img src="../images/arrow-right-white-icon.svg" alt="">
                                 View in booking history
                             </a>
@@ -192,7 +216,7 @@
                                     <p>Track decisions in My booking history. Cancellation is available only while a request is Pending.</p>
                                 </div>
                             </div>
-                            <a href="history-user.html" class="action-button action-button-outline">
+                            <a href="history-user.php" class="action-button action-button-outline">
                                 My booking history
                             </a>
                         </section>

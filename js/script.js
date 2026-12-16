@@ -15,6 +15,10 @@ function initLoginTab() {
 
             // 2. Set Active: Tambah class 'active' ke tombol yang lagi diklik
             button.classList.add('active');
+
+            // 3. Catat tab yang dipilih supaya ikut terkirim ke login.php
+            const roleInput = document.getElementById('login-sebagai');
+            if (roleInput) roleInput.value = button.dataset.role;
         });
     });
 }
@@ -71,48 +75,6 @@ function initCurrentDate() {
 }
 
 // ==========================================
-// FITUR: Ambil Data User dari JSON
-// ==========================================
-const loggedInUserId = 1; // TEMPORARY hapus kalo udah integrasi ke Database
-
-async function getUserData() {
-    const namaUserElement = document.getElementById('nama-user');
-    if (!namaUserElement) return;
-
-    const isAdminPage = document.body.dataset.role === 'admin';
-    const targetUserId = isAdminPage ? 3 : loggedInUserId;
-
-    try {
-        const response = await fetch('../database/users.json');
-        if (!response.ok) return;
-
-        const data = await response.json();
-        const currentUser = data.users.find((user) => user.id === targetUserId);
-        if (!currentUser) return;
-
-        namaUserElement.textContent = currentUser.name;
-
-        const welcomeUserElement = document.getElementById('welcome-user');
-        if (welcomeUserElement) {
-            const firstName = currentUser.name.split(' ')[0];
-            welcomeUserElement.textContent = firstName;
-        }
-
-        const roleUserElement = document.getElementById('role-user');
-        if (roleUserElement && currentUser.role) {
-            roleUserElement.textContent = currentUser.role;
-        }
-
-        const nimUserElement = document.getElementById('nim-user');
-        if (nimUserElement && currentUser.nim) {
-            nimUserElement.textContent = currentUser.nim;
-        }
-    } catch (error) {
-        console.error('Gagal memuat data user:', error);
-    }
-}
-
-// ==========================================
 // EKSEKUSI UTAMA (Main Execution)
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -120,5 +82,4 @@ document.addEventListener('DOMContentLoaded', () => {
     initTogglePassword();
     initSidebarNav();
     initCurrentDate();
-    getUserData();
 });

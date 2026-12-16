@@ -10,7 +10,7 @@
 
 .recap-filter-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto;
     gap: 14px;
     align-items: end;
 }
